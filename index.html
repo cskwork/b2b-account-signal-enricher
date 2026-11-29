@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+    content="default-src 'self'; connect-src 'self' https://signalcraft-api.vercel.app; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   />
   <meta name="color-scheme" content="light" />
   <link
@@ -77,23 +77,50 @@
           </p>
 
           <div class="hero-cta-row">
+            <a class="btn btn-primary" href="#pricing" data-i18n="ctaBuyApi">Get API Credits ($15 / 1k)</a>
+            <a class="btn btn-secondary" href="#integrations" data-i18n="ctaSecondary">REST API, n8n &amp; Clay</a>
             <a
-              class="btn btn-primary"
+              class="btn btn-quiet"
               href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher"
               target="_blank"
               rel="noopener noreferrer"
               data-i18n="ctaPrimary"
             >Run on Apify</a>
-            <a class="btn btn-secondary" href="#integrations" data-i18n="ctaSecondary">API, n8n &amp; Clay Setup</a>
           </div>
 
           <p class="hero-footnote" data-i18n="heroFootnote">
-            No external API keys required. Runs on 256 MB serverless memory. Billed only on successfully enriched domains ($0.00005 run start).
+            No Apify account or external API keys required for Direct REST API. Test up to 5 live domains free below. Billed only on successfully enriched domains ($0 on invalid or WAF-blocked targets).
           </p>
         </div>
 
         <article class="dossier-surface" id="live-output" aria-labelledby="dossier-heading">
           <div class="dossier-toolbar">
+            <form class="trial-bar" id="live-trial-form" novalidate>
+              <div class="trial-header-row">
+                <span class="trial-badge" data-i18n="trialBadge">Live API Tester (Free · No Signup)</span>
+                <div class="engine-switch" role="group" aria-label="Enricher engine">
+                  <button type="button" class="engine-btn" data-engine="b2b" aria-pressed="true" data-i18n="engineB2b">B2B Domain</button>
+                  <button type="button" class="engine-btn" data-engine="shopify" aria-pressed="false" data-i18n="engineShopify">Shopify Store</button>
+                </div>
+              </div>
+              <div class="trial-input-row">
+                <label class="sr-only" for="live-domain-input" data-i18n="trialInputLabel">Domain to enrich live</label>
+                <input
+                  type="text"
+                  id="live-domain-input"
+                  class="native-input trial-input"
+                  placeholder="Enter any domain (e.g. notion.so or allbirds.com)"
+                  autocomplete="off"
+                  spellcheck="false"
+                  maxlength="253"
+                />
+                <button type="submit" class="btn btn-primary trial-submit" id="live-trial-submit" data-i18n="trialSubmit">Run live</button>
+              </div>
+              <p class="trial-status" id="live-trial-status" aria-live="polite" data-i18n="trialHint">
+                Calls https://signalcraft-api.vercel.app live (up to 5 free lookups/day per IP).
+              </p>
+            </form>
+
             <div class="dossier-toolbar-row">
               <div class="domain-tabs" role="tablist" aria-label="Verified sample accounts">
                 <button
@@ -291,10 +318,52 @@
 
     <section class="content-section" id="pricing" aria-labelledby="pricing-title">
       <div class="section-header">
-        <h2 id="pricing-title" data-i18n="pricingTitle">Pay only for successfully enriched domains</h2>
+        <h2 id="pricing-title" data-i18n="pricingTitle">Prepaid Direct API credits or Apify Pay-Per-Event</h2>
         <p class="section-desc" data-i18n="pricingDesc">
-          Transparent Apify Pay-Per-Event pricing on the primary account-enriched event plus a $0.00005 apify-actor-start event per run (which waives the first 5 seconds of platform compute). No monthly subscription lock-in.
+          Buy non-expiring Direct REST API credits via PayPal (no Apify account required, works for both B2B and Shopify endpoints) or run directly on Apify Pay-Per-Event. Zero credits charged on invalid or WAF-blocked domains.
         </p>
+      </div>
+
+      <div class="packs-grid" aria-label="Prepaid Direct API Credit Packs">
+        <article class="pack-card">
+          <p class="pack-eyebrow" data-i18n="pack1Eyebrow">Starter Pack</p>
+          <div class="pack-price-row">
+            <strong class="pack-price">$15</strong>
+            <span class="pack-unit" data-i18n="pack1Credits">1,000 enrichments ($0.015 / ea)</span>
+          </div>
+          <p class="pack-desc" data-i18n="pack1Desc">Best for Clay tables, n8n outbound batches, and trying both B2B &amp; Shopify endpoints.</p>
+          <button type="button" class="btn btn-primary pack-buy-btn" data-pack="pack_1k" data-i18n="pack1Cta">Get 1,000 Credits ($15)</button>
+        </article>
+
+        <article class="pack-card pack-card-featured">
+          <p class="pack-eyebrow" data-i18n="pack2Eyebrow">Growth Pack</p>
+          <div class="pack-price-row">
+            <strong class="pack-price">$65</strong>
+            <span class="pack-unit" data-i18n="pack2Credits">5,000 enrichments ($0.013 / ea)</span>
+          </div>
+          <p class="pack-desc" data-i18n="pack2Desc">13% volume discount for agencies and recurring weekly lead-qualification workflows.</p>
+          <button type="button" class="btn btn-primary pack-buy-btn" data-pack="pack_5k" data-i18n="pack2Cta">Get 5,000 Credits ($65)</button>
+        </article>
+
+        <article class="pack-card">
+          <p class="pack-eyebrow" data-i18n="pack3Eyebrow">Scale Pack</p>
+          <div class="pack-price-row">
+            <strong class="pack-price">$240</strong>
+            <span class="pack-unit" data-i18n="pack3Credits">20,000 enrichments ($0.012 / ea)</span>
+          </div>
+          <p class="pack-desc" data-i18n="pack3Desc">20% volume discount for high-frequency CRM syncs, AI agents, and multi-client pipelines.</p>
+          <button type="button" class="btn btn-secondary pack-buy-btn" data-pack="pack_20k" data-i18n="pack3Cta">Get 20,000 Credits ($240)</button>
+        </article>
+      </div>
+
+      <div class="checkout-box" id="checkout-status-box" role="status" aria-live="polite" hidden>
+        <p class="checkout-title" id="checkout-status-title"></p>
+        <p class="checkout-msg" id="checkout-status-msg"></p>
+        <div class="checkout-key-row" id="checkout-key-row" hidden>
+          <code class="checkout-key-code" id="checkout-api-key"></code>
+          <button type="button" class="btn btn-quiet" id="copy-api-key-btn" data-i18n="copyKey">Copy API Key</button>
+        </div>
+        <div class="checkout-actions" id="checkout-actions"></div>
       </div>
 
       <div class="pricing-grid">
@@ -420,16 +489,16 @@
       <div class="snippet-shell">
         <div class="snippet-bar">
           <div class="snippet-tabs" role="tablist" aria-label="Integration examples">
-            <button type="button" role="tab" class="tab-btn" id="int-tab-mcp" data-snippet="mcp" aria-selected="true" aria-controls="snippet-panel">Apify MCP</button>
+            <button type="button" role="tab" class="tab-btn" id="int-tab-curl" data-snippet="curl" aria-selected="true" aria-controls="snippet-panel" data-i18n="intTabRest">Direct REST API</button>
             <button type="button" role="tab" class="tab-btn" id="int-tab-n8n" data-snippet="n8n" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabN8n">n8n Workflow JSON</button>
             <button type="button" role="tab" class="tab-btn" id="int-tab-clay" data-snippet="clay" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabClay">Clay Column Mapping</button>
-            <button type="button" role="tab" class="tab-btn" id="int-tab-curl" data-snippet="curl" aria-selected="false" aria-controls="snippet-panel">REST API</button>
+            <button type="button" role="tab" class="tab-btn" id="int-tab-mcp" data-snippet="mcp" aria-selected="false" aria-controls="snippet-panel">Apify MCP</button>
             <button type="button" role="tab" class="tab-btn" id="int-tab-chain" data-snippet="chain" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabChain">Dataset Chain</button>
           </div>
           <button type="button" class="btn btn-quiet" id="copy-snippet-btn" data-i18n="copySnippet">Copy snippet</button>
         </div>
 
-        <div class="code-scroll" id="snippet-panel" role="tabpanel" aria-labelledby="int-tab-mcp">
+        <div class="code-scroll" id="snippet-panel" role="tabpanel" aria-labelledby="int-tab-curl">
           <pre class="code-block"><code id="snippet-code"></code></pre>
         </div>
       </div>

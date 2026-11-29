@@ -1101,6 +1101,215 @@ h3 {
   color: var(--text-primary);
 }
 
+/* Live API Tester & Prepaid Packs */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.trial-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding-block-end: 0.875rem;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.trial-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.trial-badge {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.engine-switch {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+}
+
+.engine-btn {
+  min-block-size: 2.25rem;
+  padding-inline: 0.75rem;
+  border-radius: calc(var(--radius-sm) - 0.125rem);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.engine-btn[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+
+.trial-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.trial-input {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.trial-submit {
+  flex: 0 0 auto;
+}
+
+.trial-status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.trial-status[data-state="error"] {
+  color: var(--status-destructive);
+  font-weight: 600;
+}
+
+.trial-status[data-state="ok"] {
+  color: var(--status-success);
+  font-weight: 600;
+}
+
+.packs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-block-end: 1.75rem;
+}
+
+@media (min-width: 52em) {
+  .packs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.375rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+}
+
+.pack-card-featured {
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  background-color: color-mix(in oklab, var(--accent) 3%, var(--bg-elevated));
+}
+
+.pack-eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.pack-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pack-price {
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.pack-unit {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.pack-desc {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.checkout-box {
+  margin-block-end: 2rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklab, var(--accent) 32%, transparent);
+  background-color: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.checkout-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.checkout-msg {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.checkout-key-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.checkout-key-code {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.checkout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

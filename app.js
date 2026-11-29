@@ -152,41 +152,59 @@ const DNS_GTM_VENDORS = new Set([
   'Brevo',
 ]);
 
+const API_BASE = 'https://signalcraft-api.vercel.app';
+const PAYPAL_ORDER_EMAIL = 'csk917@gmail.com';
+const PACK_META = {
+  pack_1k: { credits: '1,000', price: '$15', labelEn: 'Starter Pack (1,000 credits · $15)', labelKo: '스타터 팩 (1,000건 · $15)' },
+  pack_5k: { credits: '5,000', price: '$65', labelEn: 'Growth Pack (5,000 credits · $65)', labelKo: '그로스 팩 (5,000건 · $65)' },
+  pack_20k: { credits: '20,000', price: '$240', labelEn: 'Scale Pack (20,000 credits · $240)', labelKo: '스케일 팩 (20,000건 · $240)' },
+};
+
 const SNIPPETS = {
-  mcp: `{
-  "mcpServers": {
-    "apify": {
-      "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server"],
-      "env": {
-        "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>",
-        "ACTORS": "signalcraft-labs/b2b-account-signal-enricher"
-      }
-    }
-  }
-}`,
+  curl: `# Direct REST API — No Apify account required ($0.015/domain, 0 credits on WAF/errors)
+curl -X POST "https://signalcraft-api.vercel.app/api/v1/b2b/enrich" \\
+  -H "Authorization: Bearer <YOUR_SIGNALCRAFT_API_KEY>" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "domains": ["linear.app", "vercel.com", "stripe.com"],
+    "targetPersona": "dev_ai_tools"
+  }'
+
+# Same API key also works for Shopify/DTC stores:
+curl -X POST "https://signalcraft-api.vercel.app/api/v1/shopify/enrich" \\
+  -H "Authorization: Bearer <YOUR_SIGNALCRAFT_API_KEY>" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "domains": ["allbirds.com", "beardbrand.com"], "targetPersona": "cro_agency" }'`,
   n8n: `{
-  "name": "B2B Account Signal Enrichment (Apify -> Hot Accounts)",
+  "name": "B2B Account Signal Enrichment (SignalCraft API -> Hot Accounts)",
   "nodes": [
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/signalcraft-labs~b2b-account-signal-enricher/run-sync-get-dataset-items",
-        "sendQuery": true,
-        "queryParameters": {
+        "url": "https://signalcraft-api.vercel.app/api/v1/b2b/enrich",
+        "sendHeaders": true,
+        "headerParameters": {
           "parameters": [
-            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" },
-            { "name": "maxTotalChargeUsd", "value": "5" }
+            { "name": "Authorization", "value": "=Bearer {{ $env.SIGNALCRAFT_API_KEY }}" }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ domains: ['linear.app', 'vercel.com', 'stripe.com'], targetPersona: 'dev_ai_tools', maxConcurrency: 5 }) }}"
+        "jsonBody": "={{ JSON.stringify({ domains: ['linear.app', 'vercel.com', 'stripe.com'], targetPersona: 'dev_ai_tools' }) }}"
       },
       "name": "Enrich B2B Accounts",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results"
+      },
+      "name": "Split Enriched Accounts",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [480, 300]
     },
     {
       "parameters": {
@@ -199,48 +217,54 @@ const SNIPPETS = {
       "name": "Filter Hot Accounts",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [500, 300]
+      "position": [720, 300]
     }
   ],
   "connections": {
     "Enrich B2B Accounts": {
+      "main": [[{ "node": "Split Enriched Accounts", "type": "main", "index": 0 }]]
+    },
+    "Split Enriched Accounts": {
       "main": [[{ "node": "Filter Hot Accounts", "type": "main", "index": 0 }]]
     }
   }
 }`,
-  clay: `# Clay HTTP API Enrichment (Recommended: batch 50-500 domains per run)
-POST https://api.apify.com/v2/acts/signalcraft-labs~b2b-account-signal-enricher/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>&maxTotalChargeUsd=10
+  clay: `# Clay HTTP API Enrichment (No Apify account needed — up to 10 domains/request)
+POST https://signalcraft-api.vercel.app/api/v1/b2b/enrich
+Authorization: Bearer <YOUR_SIGNALCRAFT_API_KEY>
 Content-Type: application/json
 
 {
-  "domains": ["linear.app", "vercel.com", "stripe.com"],
-  "targetPersona": "dev_ai_tools",
-  "maxConcurrency": 5
+  "domains": ["{{Company Domain}}"],
+  "targetPersona": "dev_ai_tools"
 }
 
-# Direct Flat Column Mapping in Clay (join on "domain"):
-#   buyingIntentScore        -> Number (0-100)
-#   buyingIntentTier         -> Text ("hot" | "warm" | "nurture" | "cold")
-#   hiringAtsProvider        -> Text ("ashby" | "greenhouse" | "lever" | "workable" | ...)
-#   matchConfidence          -> Text ("verified_link" | "inferred_slug" | "none")
-#   openRolesTotal           -> Number (live open roles)
-#   openRolesLast30d         -> Number (newly posted in last 30d)
-#   verifiedSaasVendors      -> List (DNS/DoH verified backend SaaS)
-#   trustCenterVendor        -> Text ("Vanta" | "Drata" | "SafeBase" | null)
-#   complianceCertifications -> List (SOC 2 Type II, ISO 27001, HIPAA...)
-#   dmarcPolicy              -> Text ("reject" | "quarantine" | "none" | "missing")
-#   pricingMotion            -> Text ("freemium" | "self_serve" | "usage_based" | "enterprise_sales_led")
-#   hasLlmsTxt               -> Checkbox (AI web readiness)
-#   topPitchAngles[0]        -> Text (primary personalized opener)`,
-  curl: `curl -X POST "https://api.apify.com/v2/acts/signalcraft-labs~b2b-account-signal-enricher/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>&maxTotalChargeUsd=5" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "domains": ["linear.app", "vercel.com", "stripe.com"],
-    "targetPersona": "dev_ai_tools",
-    "includeHiringSignals": true,
-    "includeTechAndDns": true,
-    "includeCommercialAndAiReadiness": true
-  }'`,
+# Map flat fields from results[0] straight into Clay columns:
+#   results[0].buyingIntentScore        -> Number (0-100)
+#   results[0].buyingIntentTier         -> Text ("hot" | "warm" | "nurture" | "cold")
+#   results[0].hiringAtsProvider        -> Text ("ashby" | "greenhouse" | "lever" | "workable" | ...)
+#   results[0].matchConfidence          -> Text ("verified_link" | "inferred_slug" | "none")
+#   results[0].openRolesTotal           -> Number (live open roles)
+#   results[0].openRolesLast30d         -> Number (newly posted in last 30d)
+#   results[0].verifiedSaasVendors      -> List (DNS/DoH verified backend SaaS)
+#   results[0].trustCenterVendor        -> Text ("Vanta" | "Drata" | "SafeBase" | null)
+#   results[0].complianceCertifications -> List (SOC 2 Type II, ISO 27001, HIPAA...)
+#   results[0].dmarcPolicy              -> Text ("reject" | "quarantine" | "none" | "missing")
+#   results[0].pricingMotion            -> Text ("freemium" | "self_serve" | "usage_based" | "enterprise_sales_led")
+#   results[0].hasLlmsTxt               -> Checkbox (AI web readiness)
+#   results[0].topPitchAngles[0]        -> Text (primary personalized opener)`,
+  mcp: `{
+  "mcpServers": {
+    "apify": {
+      "command": "npx",
+      "args": ["-y", "@apify/actors-mcp-server"],
+      "env": {
+        "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>",
+        "ACTORS": "signalcraft-labs/b2b-account-signal-enricher"
+      }
+    }
+  }
+}`,
   chain: `{
   "sourceDatasetId": "<GOOGLE_MAPS_OR_APOLLO_DATASET_ID>",
   "targetPersona": "sales_gtm_agency",
@@ -261,10 +285,35 @@ const I18N = {
     heroTitle: 'Enrich any B2B domain in one zero-proxy pass.',
     heroLead:
       'Replace four separate scrapers with one deterministic Apify Actor. Pull live ATS hiring velocity, DNS and DoH backend SaaS stacks, Trust Center certifications, pricing motion, and persona-weighted buying scores in flat Clay columns and nested JSON.',
+    ctaBuyApi: 'Get API Credits ($15 / 1k)',
     ctaPrimary: 'Run on Apify',
-    ctaSecondary: 'API, n8n & Clay Setup',
+    ctaSecondary: 'REST API, n8n & Clay',
     heroFootnote:
-      'No external API keys required. Runs on 256 MB serverless memory. Billed only on successfully enriched domains ($0.00005 run start).',
+      'No Apify account or external API keys required for Direct REST API. Test up to 5 live domains free below. Billed only on successfully enriched domains ($0 on invalid or WAF-blocked targets).',
+    trialBadge: 'Live API Tester (Free · No Signup)',
+    engineB2b: 'B2B Domain',
+    engineShopify: 'Shopify Store',
+    trialInputLabel: 'Domain to enrich live',
+    trialSubmit: 'Run live',
+    trialRunning: 'Enriching...',
+    trialHint: 'Calls https://signalcraft-api.vercel.app live (up to 5 free lookups/day per IP).',
+    trialEmpty: 'Enter a valid domain such as notion.so or allbirds.com.',
+    trialPlaceholderB2b: 'Enter any B2B domain (e.g. notion.so, figma.com)',
+    trialPlaceholderShopify: 'Enter any Shopify store (e.g. allbirds.com, beardbrand.com)',
+    pack1Eyebrow: 'Starter Pack',
+    pack1Credits: '1,000 enrichments ($0.015 / ea)',
+    pack1Desc: 'Best for Clay tables, n8n outbound batches, and trying both B2B & Shopify endpoints.',
+    pack1Cta: 'Get 1,000 Credits ($15)',
+    pack2Eyebrow: 'Growth Pack',
+    pack2Credits: '5,000 enrichments ($0.013 / ea)',
+    pack2Desc: '13% volume discount for agencies and recurring weekly lead-qualification workflows.',
+    pack2Cta: 'Get 5,000 Credits ($65)',
+    pack3Eyebrow: 'Scale Pack',
+    pack3Credits: '20,000 enrichments ($0.012 / ea)',
+    pack3Desc: '20% volume discount for high-frequency CRM syncs, AI agents, and multi-client pipelines.',
+    pack3Cta: 'Get 20,000 Credits ($240)',
+    copyKey: 'Copy API Key',
+    intTabRest: 'Direct REST API',
     viewStructured: 'Structured',
     viewJson: 'Raw JSON',
     personaLabel: 'ICP Scoring Persona',
@@ -325,9 +374,9 @@ const I18N = {
     cmpRow5Label: 'Failed or WAF-blocked targets',
     cmpRow5Old: 'Charged per start or compute even on malformed URLs or empty WAF blocks',
     cmpRow5New: '$0.00 charged for invalid, blocked, or unreachable WAF targets; serialized maxTotalChargeUsd enforcement',
-    pricingTitle: 'Pay only for successfully enriched domains',
+    pricingTitle: 'Prepaid Direct API credits or Apify Pay-Per-Event',
     pricingDesc:
-      'Transparent Apify Pay-Per-Event pricing on the primary account-enriched event plus a $0.00005 apify-actor-start event per run (which waives the first 5 seconds of platform compute). No monthly subscription lock-in.',
+      'Buy non-expiring Direct REST API credits via PayPal (no Apify account required, works for both B2B and Shopify endpoints) or run directly on Apify Pay-Per-Event. Zero credits charged on invalid or WAF-blocked domains.',
     tierFreeTitle: 'Free plan ($15 / 1k)',
     tierFreeNote: 'Test with Apify free monthly credit, then pay per enriched account.',
     tierBronzeTitle: 'Starter / Bronze tier ($14 / 1k)',
@@ -384,6 +433,13 @@ const I18N = {
     readoutInfra: 'Web Infrastructure',
     readoutAi: 'AI Web Readiness',
     verifiedMeta: 'Verified live run 2026-11-29',
+    liveResultMeta: 'Live API response just now',
+    shopifyPlatform: 'Platform & Store',
+    shopifyApps: 'Installed DTC Apps',
+    shopifyPayments: 'Payments & BNPL',
+    shopifyPolicies: 'Shipping & Returns',
+    shopifyCatalog: 'Catalog Audit (/products.json)',
+    shopifyLeaks: 'Detected Revenue Leaks',
   },
   ko: {
     skipToContent: '본문으로 바로 이동',
@@ -396,10 +452,35 @@ const I18N = {
     heroTitle: '프록시 없이 한 번의 호출로 B2B 도메인을 검증합니다.',
     heroLead:
       '채용 공고, 기술 스택, 보안 인증, 가격 정책 스크래퍼 4개를 따로 연결할 필요가 없습니다. 단 한 번의 Apify Actor 호출로 실시간 ATS 채용 현황, DNS와 DoH 기반 백엔드 SaaS, Trust Center 인증, 가격 정책, 페르소나별 구매 의향 점수를 Clay용 표와 JSON으로 제공합니다.',
+    ctaBuyApi: 'API 크레딧 구매 ($15 / 1k)',
     ctaPrimary: 'Apify에서 실행',
-    ctaSecondary: 'API · n8n · Clay 연동',
+    ctaSecondary: 'REST API · n8n · Clay',
     heroFootnote:
-      '외부 API 키가 필요 없습니다. 256MB 서버리스 환경에서 실행되며 정상 보강된 도메인에만 건당 과금됩니다(실행 시작 $0.00005).',
+      '직접 REST API는 Apify 계정이나 외부 API 키가 필요 없습니다. 아래에서 하루 최대 5개 도메인을 무료로 실시간 테스트하고, 정상 보강된 도메인에만 크레딧이 차감됩니다(오류·WAF 차단 $0).',
+    trialBadge: '실시간 API 테스트 (무료 · 가입 불필요)',
+    engineB2b: 'B2B 도메인',
+    engineShopify: 'Shopify 스토어',
+    trialInputLabel: '실시간 보강할 도메인',
+    trialSubmit: '실시간 조회',
+    trialRunning: '조회 중...',
+    trialHint: 'https://signalcraft-api.vercel.app 를 실시간 호출합니다(IP당 하루 최대 5회 무료).',
+    trialEmpty: 'notion.so 또는 allbirds.com 같은 유효한 도메인을 입력해 주세요.',
+    trialPlaceholderB2b: 'B2B 도메인 입력 (예: notion.so, figma.com)',
+    trialPlaceholderShopify: 'Shopify 스토어 입력 (예: allbirds.com, beardbrand.com)',
+    pack1Eyebrow: '스타터 팩',
+    pack1Credits: '1,000건 보강 (건당 $0.015)',
+    pack1Desc: 'Clay 테이블, n8n 아웃바운드 배치, B2B·Shopify 두 API 동시 테스트에 적합합니다.',
+    pack1Cta: '1,000 크레딧 받기 ($15)',
+    pack2Eyebrow: '그로스 팩',
+    pack2Credits: '5,000건 보강 (건당 $0.013)',
+    pack2Desc: '에이전시와 주간 리드 자격 검증 파이프라인을 위한 13% 볼륨 할인 팩입니다.',
+    pack2Cta: '5,000 크레딧 받기 ($65)',
+    pack3Eyebrow: '스케일 팩',
+    pack3Credits: '20,000건 보강 (건당 $0.012)',
+    pack3Desc: '대규모 CRM 동기화, AI 에이전트, 다중 고객사 파이프라인용 20% 할인 팩입니다.',
+    pack3Cta: '20,000 크레딧 받기 ($240)',
+    copyKey: 'API 키 복사',
+    intTabRest: '직접 REST API',
     viewStructured: '요약 보기',
     viewJson: 'JSON 원본',
     personaLabel: 'ICP 점수 페르소나',
@@ -460,9 +541,9 @@ const I18N = {
     cmpRow5Label: '실패·WAF 차단 도메인 과금',
     cmpRow5Old: '잘못된 URL이나 빈 WAF 차단에서도 실행료·컴퓨팅 비용 발생',
     cmpRow5New: '오류·SSRF 차단·WAF 미응답 도메인 $0.00 처리 및 직렬화 maxTotalChargeUsd 준수',
-    pricingTitle: '정상 보강된 도메인에만 투명하게 과금합니다',
+    pricingTitle: '선불 직접 REST API 크레딧 또는 Apify 종량제',
     pricingDesc:
-      '월 구독 약정 없이 Apify Pay-Per-Event 기본 이벤트(account-enriched)와 실행당 $0.00005(apify-actor-start, 초기 5초 플랫폼 컴퓨팅 면제) 기준으로 실제 처리 건수만큼만 지불합니다.',
+      'Apify 계정 없이 PayPal로 만료 없는 REST API 크레딧 팩을 구매해 B2B·Shopify API를 모두 쓰거나, Apify Pay-Per-Event로 실행할 수 있습니다. 오류·WAF 차단 도메인에는 크레딧이 차감되지 않습니다.',
     tierFreeTitle: 'Free 플랜 (1,000건당 $15)',
     tierFreeNote: 'Apify 무료 월 크레딧으로 테스트한 뒤 보강 건당 요금으로 이용합니다.',
     tierBronzeTitle: 'Starter / Bronze 구간 (1,000건당 $14)',
@@ -519,6 +600,13 @@ const I18N = {
     readoutInfra: '웹 인프라',
     readoutAi: 'AI 웹 대응',
     verifiedMeta: '2026-11-29 실데이터 검증 완료',
+    liveResultMeta: '방금 실시간 API로 조회됨',
+    shopifyPlatform: '플랫폼 및 스토어',
+    shopifyApps: '설치된 DTC 앱',
+    shopifyPayments: '결제 및 BNPL',
+    shopifyPolicies: '배송 및 반품 정책',
+    shopifyCatalog: '카탈로그 감사 (/products.json)',
+    shopifyLeaks: '탐지된 수익 누수',
   },
 };
 
@@ -728,11 +816,23 @@ const state = {
   domain: 'linear.app',
   persona: 'dev_ai_tools',
   view: 'structured',
-  snippet: 'mcp',
+  snippet: 'curl',
+  liveEngine: 'b2b',
+  liveRecord: null,
+  liveRecordEngine: null,
 };
 
 function t(key) {
   return I18N[state.lang][key] ?? I18N.en[key] ?? key;
+}
+
+function updateTrialPlaceholder() {
+  const input = document.getElementById('live-domain-input');
+  if (!input) return;
+  input.setAttribute(
+    'placeholder',
+    state.liveEngine === 'shopify' ? t('trialPlaceholderShopify') : t('trialPlaceholderB2b'),
+  );
 }
 
 function applyLanguage() {
@@ -746,15 +846,119 @@ function applyLanguage() {
   for (const btn of document.querySelectorAll('.lang-btn')) {
     btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === state.lang));
   }
+  updateTrialPlaceholder();
   renderDossier();
   renderEstimate();
 }
 
-function renderDossier() {
-  const acc = VERIFIED_ACCOUNTS[state.domain];
-  if (!acc) return;
+function buildReadoutNodes(rows) {
+  return rows.map((row) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'readout-item';
+    const dt = document.createElement('dt');
+    dt.textContent = row.label;
+    const dd = document.createElement('dd');
+    dd.textContent = row.value;
+    wrapper.appendChild(dt);
+    wrapper.appendChild(dd);
+    return wrapper;
+  });
+}
 
-  const { score, tier, pitches } = computePersonaScore(acc, state.persona, state.lang);
+function renderLiveShopifyDossier(rec, els) {
+  const isKo = state.lang === 'ko';
+  els.heading.textContent = rec.storeName || rec.domain;
+  els.meta.textContent = `${rec.domain} · ${t('liveResultMeta')} · ${rec.status}`;
+  els.scoreEl.textContent = String(rec.opportunityScore ?? 0);
+  const tier = rec.opportunityTier || 'cold';
+  els.tierEl.dataset.tier = tier;
+  els.tierEl.textContent = tier.charAt(0).toUpperCase() + tier.slice(1);
+
+  const apps = [
+    ...(rec.emailSmsApps || []),
+    ...(rec.reviewsApps || []),
+    ...(rec.returnsPostPurchaseApps || []),
+    ...(rec.subscriptionLoyaltyApps || []),
+    ...(rec.helpdeskApps || []),
+  ];
+  const uniqueApps = [...new Set(apps)];
+  const shippingPart =
+    rec.freeShippingThreshold != null
+      ? isKo
+        ? `무료배송 기준 ${rec.storeCurrency || ''}${rec.freeShippingThreshold}`
+        : `Free shipping at ${rec.storeCurrency || ''}${rec.freeShippingThreshold}`
+      : isKo
+        ? '무료배송 기준 미표시'
+        : 'No free-shipping threshold found';
+  const returnPart =
+    rec.returnWindowDays != null
+      ? isKo
+        ? `${rec.returnWindowDays}일 반품${rec.hasFreeReturns ? ' (무료)' : ''}`
+        : `${rec.returnWindowDays}d returns${rec.hasFreeReturns ? ' (free)' : ''}`
+      : isKo
+        ? '반품 기간 미표시'
+        : 'Return window not detected';
+
+  const rows = [
+    {
+      label: t('shopifyPlatform'),
+      value: `${rec.platform || 'unknown'}${rec.isShopifyPlus ? ' · Shopify Plus' : ''}${rec.storeCurrency ? ` · ${rec.storeCurrency}` : ''}`,
+    },
+    {
+      label: t('shopifyApps'),
+      value:
+        uniqueApps.length > 0
+          ? `${uniqueApps.slice(0, 6).join(', ')}${uniqueApps.length > 6 ? ` (+${uniqueApps.length - 6})` : ''}`
+          : isKo
+            ? '감지된 앱 없음'
+            : 'No known apps detected',
+    },
+    {
+      label: t('shopifyPayments'),
+      value:
+        (rec.paymentBnplMethods || []).length > 0
+          ? rec.paymentBnplMethods.join(', ')
+          : isKo
+            ? '공개 결제 배지 미감지'
+            : 'No public payment badges detected',
+    },
+    {
+      label: t('shopifyPolicies'),
+      value: `${shippingPart} · ${returnPart}`,
+    },
+    {
+      label: t('shopifyCatalog'),
+      value: isKo
+        ? `샘플 ${rec.sampledProductCount ?? 0}개 · 품절률 ${rec.outOfStockRatePct ?? 0}% · alt 누락 ${rec.missingAltImagesCount ?? 0}건`
+        : `${rec.sampledProductCount ?? 0} sampled · ${rec.outOfStockRatePct ?? 0}% OOS · ${rec.missingAltImagesCount ?? 0} missing alt tags`,
+    },
+    {
+      label: t('shopifyLeaks'),
+      value:
+        (rec.revenueLeaks || []).length > 0
+          ? rec.revenueLeaks.slice(0, 3).join(' · ')
+          : isKo
+            ? '주요 누수 항목 없음'
+            : 'No major leaks flagged',
+    },
+  ];
+
+  els.readout.replaceChildren(...buildReadoutNodes(rows));
+  const pitches = (rec.topPitchAngles || []).length > 0
+    ? rec.topPitchAngles
+    : [rec.errorReason || (isKo ? '상세 항목은 JSON 원본 탭에서 확인하세요.' : 'Inspect full store fields in Raw JSON.')];
+  els.pitchList.replaceChildren(
+    ...pitches.map((line) => {
+      const li = document.createElement('li');
+      li.textContent = line;
+      return li;
+    }),
+  );
+  els.jsonFilename.textContent = `${rec.domain}-shopify.json`;
+  els.jsonCode.textContent = JSON.stringify(rec, null, 2);
+}
+
+function renderDossier() {
   const heading = document.getElementById('dossier-heading');
   const meta = document.getElementById('dossier-meta');
   const scoreEl = document.getElementById('dossier-score');
@@ -770,8 +974,44 @@ function renderDossier() {
     return;
   }
 
-  heading.textContent = acc.companyName;
-  meta.textContent = `${acc.domain} · ${t('verifiedMeta')}`;
+  if (state.liveRecord && state.liveRecordEngine === 'shopify') {
+    renderLiveShopifyDossier(state.liveRecord, {
+      heading,
+      meta,
+      scoreEl,
+      tierEl,
+      readout,
+      pitchList,
+      jsonCode,
+      jsonFilename,
+    });
+    if (structuredView && jsonView) {
+      structuredView.hidden = state.view !== 'structured';
+      jsonView.hidden = state.view !== 'json';
+    }
+    return;
+  }
+
+  const isLiveB2b = Boolean(state.liveRecord && state.liveRecordEngine === 'b2b');
+  const acc = isLiveB2b ? state.liveRecord : VERIFIED_ACCOUNTS[state.domain];
+  if (!acc) return;
+
+  const computed = isLiveB2b
+    ? {
+        score: acc.buyingIntentScore ?? 0,
+        tier: acc.buyingIntentTier || 'cold',
+        pitches:
+          (acc.topPitchAngles || []).length > 0
+            ? acc.topPitchAngles
+            : [acc.errorReason || (state.lang === 'ko' ? '상세 내용은 JSON 원본에서 확인하세요.' : 'Inspect Raw JSON for full fields.')],
+      }
+    : computePersonaScore(acc, state.persona, state.lang);
+  const { score, tier, pitches } = computed;
+
+  heading.textContent = acc.companyName || acc.domain;
+  meta.textContent = isLiveB2b
+    ? `${acc.domain} · ${t('liveResultMeta')} · ${acc.status}`
+    : `${acc.domain} · ${t('verifiedMeta')}`;
   scoreEl.textContent = String(score);
   tierEl.dataset.tier = tier;
   tierEl.textContent = tier.charAt(0).toUpperCase() + tier.slice(1);
@@ -803,52 +1043,53 @@ function renderDossier() {
       ? ' · agent-card 확인'
       : ' · agent-card present'
     : '';
+  const certs = acc.complianceCertifications || [];
+  const saas = acc.verifiedSaasVendors || [];
+  const infra = acc.cloudInfraStack || [];
 
   const rows = [
     {
       label: t('readoutHiring'),
-      value: isKo
-        ? `${acc.hiringAtsProvider} (${acc.matchConfidence}) · 총 ${acc.openRolesTotal}건 (30일 ${acc.openRolesLast30d}건 · Eng/AI ${acc.hiringEngineeringAi} · Sales ${acc.hiringSalesGtm})`
-        : `${acc.hiringAtsProvider} (${acc.matchConfidence}) · ${acc.openRolesTotal} open (${acc.openRolesLast30d} in 30d · ${acc.hiringEngineeringAi} Eng/AI · ${acc.hiringSalesGtm} Sales)`,
+      value: acc.hiringAtsProvider
+        ? isKo
+          ? `${acc.hiringAtsProvider} (${acc.matchConfidence || 'none'}) · 총 ${acc.openRolesTotal ?? 0}건 (30일 ${acc.openRolesLast30d ?? 0}건 · Eng/AI ${acc.hiringEngineeringAi ?? 0} · Sales ${acc.hiringSalesGtm ?? 0})`
+          : `${acc.hiringAtsProvider} (${acc.matchConfidence || 'none'}) · ${acc.openRolesTotal ?? 0} open (${acc.openRolesLast30d ?? 0} in 30d · ${acc.hiringEngineeringAi ?? 0} Eng/AI · ${acc.hiringSalesGtm ?? 0} Sales)`
+        : isKo
+          ? '공개 ATS 보드 미감지'
+          : 'No public ATS board detected',
     },
     {
       label: t('readoutPricing'),
       value: isKo
-        ? `${acc.pricingMotion} · ${acc.hasFreeTrial ? '무료 체험 제공' : '무료 체험 미표시'}`
-        : `${acc.pricingMotion} · ${acc.hasFreeTrial ? 'Free trial detected' : 'No free trial detected'}`,
+        ? `${acc.pricingMotion || 'unknown'} · ${acc.hasFreeTrial ? '무료 체험 제공' : '무료 체험 미표시'}`
+        : `${acc.pricingMotion || 'unknown'} · ${acc.hasFreeTrial ? 'Free trial detected' : 'No free trial detected'}`,
     },
     {
       label: t('readoutSecurity'),
-      value: `${acc.complianceCertifications.join(', ')} · DMARC ${acc.dmarcPolicy} · ${spfLabel}`,
+      value: `${certs.length > 0 ? certs.join(', ') : isKo ? '공개 인증 미표시' : 'No badges'} · DMARC ${acc.dmarcPolicy || 'unknown'} · ${spfLabel}`,
     },
     {
       label: t('readoutSaas'),
-      value: `${acc.verifiedSaasVendors.slice(0, 6).join(', ')} (+${Math.max(0, acc.verifiedSaasVendors.length - 6)})`,
+      value:
+        saas.length > 0
+          ? `${saas.slice(0, 6).join(', ')}${saas.length > 6 ? ` (+${saas.length - 6})` : ''}`
+          : isKo
+            ? 'DNS SaaS 토큰 없음'
+            : 'No DNS SaaS tokens detected',
     },
     {
       label: t('readoutInfra'),
-      value: `${acc.cloudInfraStack.join(', ')} · ${acc.emailProvider}`,
+      value: `${infra.length > 0 ? infra.join(', ') : 'HTTP'} · ${acc.emailProvider || (isKo ? '이메일 미감지' : 'Unknown email')}`,
     },
     {
       label: t('readoutAi'),
       value: isKo
-        ? `${llmsLabel} · ${secTxtLabel}${agentCardSuffix} · AI 크롤러 ${acc.robotsAiCrawlerPolicy}`
-        : `${llmsLabel} · ${secTxtLabel}${agentCardSuffix} · robots ${acc.robotsAiCrawlerPolicy}`,
+        ? `${llmsLabel} · ${secTxtLabel}${agentCardSuffix} · AI 크롤러 ${acc.robotsAiCrawlerPolicy || 'unspecified'}`
+        : `${llmsLabel} · ${secTxtLabel}${agentCardSuffix} · robots ${acc.robotsAiCrawlerPolicy || 'unspecified'}`,
     },
   ];
 
-  const dlNodes = rows.map((row) => {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'readout-item';
-    const dt = document.createElement('dt');
-    dt.textContent = row.label;
-    const dd = document.createElement('dd');
-    dd.textContent = row.value;
-    wrapper.appendChild(dt);
-    wrapper.appendChild(dd);
-    return wrapper;
-  });
-  readout.replaceChildren(...dlNodes);
+  readout.replaceChildren(...buildReadoutNodes(rows));
 
   const pitchNodes = pitches.map((line) => {
     const li = document.createElement('li');
@@ -857,37 +1098,39 @@ function renderDossier() {
   });
   pitchList.replaceChildren(...pitchNodes);
 
-  const jsonPayload = {
-    domain: acc.domain,
-    companyName: acc.companyName,
-    status: acc.status,
-    targetPersona: state.persona,
-    buyingIntentScore: score,
-    buyingIntentTier: tier,
-    hiringAtsProvider: acc.hiringAtsProvider,
-    matchConfidence: acc.matchConfidence,
-    openRolesTotal: acc.openRolesTotal,
-    openRolesLast30d: acc.openRolesLast30d,
-    hiringEngineeringAi: acc.hiringEngineeringAi,
-    hiringSalesGtm: acc.hiringSalesGtm,
-    hiringSecurityGrc: acc.hiringSecurityGrc,
-    hiringMarketing: acc.hiringMarketing,
-    pricingMotion: acc.pricingMotion,
-    hasFreeTrial: acc.hasFreeTrial,
-    hasTrustCenter: acc.hasTrustCenter,
-    complianceCertifications: acc.complianceCertifications,
-    emailProvider: acc.emailProvider,
-    hasSpf: acc.hasSpf,
-    dmarcPolicy: acc.dmarcPolicy,
-    cloudInfraStack: acc.cloudInfraStack,
-    verifiedSaasVendors: acc.verifiedSaasVendors,
-    hasLlmsTxt: acc.hasLlmsTxt,
-    hasAgentCard: acc.hasAgentCard,
-    hasSecurityTxt: acc.hasSecurityTxt,
-    robotsAiCrawlerPolicy: acc.robotsAiCrawlerPolicy,
-    topPitchAngles: pitches,
-    auditedAt: acc.auditedAt,
-  };
+  const jsonPayload = isLiveB2b
+    ? acc
+    : {
+        domain: acc.domain,
+        companyName: acc.companyName,
+        status: acc.status,
+        targetPersona: state.persona,
+        buyingIntentScore: score,
+        buyingIntentTier: tier,
+        hiringAtsProvider: acc.hiringAtsProvider,
+        matchConfidence: acc.matchConfidence,
+        openRolesTotal: acc.openRolesTotal,
+        openRolesLast30d: acc.openRolesLast30d,
+        hiringEngineeringAi: acc.hiringEngineeringAi,
+        hiringSalesGtm: acc.hiringSalesGtm,
+        hiringSecurityGrc: acc.hiringSecurityGrc,
+        hiringMarketing: acc.hiringMarketing,
+        pricingMotion: acc.pricingMotion,
+        hasFreeTrial: acc.hasFreeTrial,
+        hasTrustCenter: acc.hasTrustCenter,
+        complianceCertifications: acc.complianceCertifications,
+        emailProvider: acc.emailProvider,
+        hasSpf: acc.hasSpf,
+        dmarcPolicy: acc.dmarcPolicy,
+        cloudInfraStack: acc.cloudInfraStack,
+        verifiedSaasVendors: acc.verifiedSaasVendors,
+        hasLlmsTxt: acc.hasLlmsTxt,
+        hasAgentCard: acc.hasAgentCard,
+        hasSecurityTxt: acc.hasSecurityTxt,
+        robotsAiCrawlerPolicy: acc.robotsAiCrawlerPolicy,
+        topPitchAngles: pitches,
+        auditedAt: acc.auditedAt,
+      };
   jsonFilename.textContent = `${acc.domain}.json`;
   jsonCode.textContent = JSON.stringify(jsonPayload, null, 2);
 
@@ -953,6 +1196,190 @@ async function copyTextWithFeedback(text, buttonEl, defaultKey) {
   }
 }
 
+async function runLiveTrial() {
+  const input = document.getElementById('live-domain-input');
+  const submitBtn = document.getElementById('live-trial-submit');
+  const statusEl = document.getElementById('live-trial-status');
+  if (!input || !submitBtn || !statusEl) return;
+
+  const domain = input.value.trim();
+  if (!domain) {
+    statusEl.dataset.state = 'error';
+    statusEl.textContent = t('trialEmpty');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = t('trialRunning');
+  statusEl.dataset.state = '';
+  statusEl.textContent =
+    state.lang === 'ko'
+      ? `${domain} 실시간 조회 중...`
+      : `Enriching ${domain} live via signalcraft-api.vercel.app...`;
+
+  const endpoint =
+    state.liveEngine === 'shopify'
+      ? `${API_BASE}/api/v1/trial/shopify`
+      : `${API_BASE}/api/v1/trial/b2b`;
+  const payload =
+    state.liveEngine === 'shopify'
+      ? { domain, targetPersona: 'cro_agency' }
+      : { domain, targetPersona: state.persona };
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      statusEl.dataset.state = 'error';
+      statusEl.textContent =
+        data?.error?.message ||
+        (state.lang === 'ko' ? `요청 실패 (HTTP ${res.status})` : `Request failed (HTTP ${res.status})`);
+      return;
+    }
+    state.liveRecord = data.result;
+    state.liveRecordEngine = state.liveEngine;
+    for (const item of document.querySelectorAll('.domain-tabs .tab-btn')) {
+      item.setAttribute('aria-selected', 'false');
+    }
+    renderDossier();
+    statusEl.dataset.state = 'ok';
+    const rem = data.remainingTrialLookups ?? 0;
+    statusEl.textContent =
+      state.lang === 'ko'
+        ? `실시간 조회 완료 (${data.result?.status || 'ok'}) · 오늘 남은 무료 횟수 ${rem} / 5회`
+        : `Live lookup complete (${data.result?.status || 'ok'}) · ${rem} / 5 free lookups left today`;
+  } catch {
+    statusEl.dataset.state = 'error';
+    statusEl.textContent =
+      state.lang === 'ko'
+        ? 'API 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.'
+        : 'Could not reach signalcraft-api.vercel.app. Please try again.';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = t('trialSubmit');
+  }
+}
+
+function showCheckoutStatus({ title, message, apiKey, actions }) {
+  const box = document.getElementById('checkout-status-box');
+  const titleEl = document.getElementById('checkout-status-title');
+  const msgEl = document.getElementById('checkout-status-msg');
+  const keyRow = document.getElementById('checkout-key-row');
+  const keyCode = document.getElementById('checkout-api-key');
+  const actionsEl = document.getElementById('checkout-actions');
+  if (!box || !titleEl || !msgEl || !keyRow || !keyCode || !actionsEl) return;
+
+  titleEl.textContent = title;
+  msgEl.textContent = message;
+  if (apiKey) {
+    keyCode.textContent = apiKey;
+    keyRow.hidden = false;
+  } else {
+    keyCode.textContent = '';
+    keyRow.hidden = true;
+  }
+  actionsEl.replaceChildren(...(actions || []));
+  box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function handlePackBuy(packId, btn) {
+  const meta = PACK_META[packId];
+  if (!meta) return;
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = state.lang === 'ko' ? '주문 확인 중...' : 'Starting checkout...';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/checkout/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ packId }),
+    });
+    const data = await res.json();
+    if (res.ok && data.approveUrl && data.approveUrl.startsWith('https://www.paypal.com/')) {
+      window.location.assign(data.approveUrl);
+      return;
+    }
+
+    const packLabel = state.lang === 'ko' ? meta.labelKo : meta.labelEn;
+    const subject = encodeURIComponent(`SignalCraft API Credit Pack Order: ${meta.labelEn}`);
+    const body = encodeURIComponent(
+      `Hi SignalCraft Labs,\n\nI would like to order ${meta.labelEn} (${meta.credits} non-expiring API credits for ${meta.price} USD).\nPlease send a PayPal invoice so I can receive my sc_live API key.\n`,
+    );
+    const mailLink = document.createElement('a');
+    mailLink.className = 'btn btn-primary';
+    mailLink.setAttribute('href', `mailto:${PAYPAL_ORDER_EMAIL}?subject=${subject}&body=${body}`);
+    mailLink.textContent =
+      state.lang === 'ko'
+        ? `PayPal 인보이스 요청 (${meta.price})`
+        : `Request PayPal Invoice (${meta.price})`;
+
+    const apifyLink = document.createElement('a');
+    apifyLink.className = 'btn btn-secondary';
+    apifyLink.setAttribute('href', 'https://apify.com/signalcraft-labs/b2b-account-signal-enricher');
+    apifyLink.setAttribute('target', '_blank');
+    apifyLink.setAttribute('rel', 'noopener noreferrer');
+    apifyLink.textContent = state.lang === 'ko' ? 'Apify에서 즉시 실행' : 'Run immediately on Apify';
+
+    showCheckoutStatus({
+      title:
+        state.lang === 'ko'
+          ? `${packLabel} 주문 안내`
+          : `Order ${packLabel}`,
+      message:
+        state.lang === 'ko'
+          ? `자동 PayPal 결제가 아직 활성화되지 않아 PayPal 인보이스(${PAYPAL_ORDER_EMAIL})로 즉시 발급해 드립니다. 결제 확인 즉시 B2B·Shopify API 공용 키를 전달해 드립니다.`
+          : `Instant PayPal checkout is awaiting API activation. Request a PayPal invoice (${PAYPAL_ORDER_EMAIL}) below and we will issue your shared B2B + Shopify API key right away.`,
+      actions: [mailLink, apifyLink],
+    });
+  } catch {
+    showCheckoutStatus({
+      title: state.lang === 'ko' ? '결제 연결 오류' : 'Checkout temporarily unavailable',
+      message:
+        state.lang === 'ko'
+          ? `${PAYPAL_ORDER_EMAIL}로 원하시는 크레딧 팩(${meta.labelKo})을 알려주시면 PayPal 인보이스와 API 키를 보내드립니다.`
+          : `Email ${PAYPAL_ORDER_EMAIL} with ${meta.labelEn} to receive a PayPal invoice and API key.`,
+      actions: [],
+    });
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+async function handleCheckoutReturn(params) {
+  if (params.get('checkout') !== 'return') return;
+  const orderId = params.get('token')?.trim();
+  if (!orderId) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/checkout/capture`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId }),
+    });
+    const data = await res.json();
+    if (res.ok && data.apiKey) {
+      showCheckoutStatus({
+        title: state.lang === 'ko' ? 'API 키 발급 완료' : 'Your SignalCraft API Key is ready',
+        message:
+          state.lang === 'ko'
+            ? `잔여 크레딧: ${data.creditsRemaining}건. 이 키는 해시 저장되므로 지금 반드시 복사해 보관하세요.`
+            : `${data.creditsRemaining} credits loaded. Save this key now — it is stored hashed and will not be shown again.`,
+        apiKey: data.apiKey,
+        actions: [],
+      });
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  } catch {
+    // Fail silently on transient network issue
+  }
+}
+
 function init() {
   // Language toggle
   for (const btn of document.querySelectorAll('.lang-btn')) {
@@ -965,12 +1392,62 @@ function init() {
     });
   }
 
+  // Live API Tester engine switch + form
+  const engineBtns = [...document.querySelectorAll('.engine-btn')];
+  for (const btn of engineBtns) {
+    btn.addEventListener('click', () => {
+      const eng = btn.getAttribute('data-engine');
+      if (eng !== 'b2b' && eng !== 'shopify') return;
+      state.liveEngine = eng;
+      for (const item of engineBtns) {
+        item.setAttribute('aria-pressed', String(item === btn));
+      }
+      updateTrialPlaceholder();
+    });
+  }
+
+  const trialForm = document.getElementById('live-trial-form');
+  const trialInput = document.getElementById('live-domain-input');
+  if (trialForm) {
+    trialForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void runLiveTrial();
+    });
+  }
+  if (trialInput) {
+    trialInput.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        void runLiveTrial();
+      }
+    });
+  }
+
+  // Prepaid pack checkout buttons
+  for (const btn of document.querySelectorAll('.pack-buy-btn')) {
+    btn.addEventListener('click', () => {
+      const packId = btn.getAttribute('data-pack');
+      if (packId) void handlePackBuy(packId, btn);
+    });
+  }
+
+  const copyApiKeyBtn = document.getElementById('copy-api-key-btn');
+  if (copyApiKeyBtn) {
+    copyApiKeyBtn.addEventListener('click', () => {
+      const key = document.getElementById('checkout-api-key')?.textContent ?? '';
+      if (key) void copyTextWithFeedback(key, copyApiKeyBtn, 'copyKey');
+    });
+  }
+
   // Domain tabs
   const domainTabs = [...document.querySelectorAll('.domain-tabs .tab-btn')];
   for (const tab of domainTabs) {
     tab.addEventListener('click', () => {
       const domain = tab.getAttribute('data-domain');
       if (!domain || !VERIFIED_ACCOUNTS[domain]) return;
+      state.liveRecord = null;
+      state.liveRecordEngine = null;
       state.domain = domain;
       for (const item of domainTabs) {
         item.setAttribute('aria-selected', String(item === tab));
@@ -1094,7 +1571,7 @@ function init() {
     });
   }
 
-  // Initial URL locale check (?lang=ko)
+  // Initial URL locale check (?lang=ko) & PayPal return check
   const params = new URLSearchParams(window.location.search);
   if (params.get('lang') === 'ko') {
     state.lang = 'ko';
@@ -1102,6 +1579,7 @@ function init() {
 
   renderSnippet();
   applyLanguage();
+  void handleCheckoutReturn(params);
 }
 
 if (document.readyState === 'loading') {
