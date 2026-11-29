@@ -1101,6 +1101,10 @@ h3 {
   color: var(--text-primary);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Live API Tester & Prepaid Packs */
 .sr-only {
   position: absolute;
