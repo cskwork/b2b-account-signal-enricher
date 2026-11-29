@@ -1,0 +1,80 @@
+{
+  "name": "SignalCraft Shopify DTC Revenue-Leak Audit (Direct REST API)",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signalcraft-api.vercel.app/api/v1/shopify/enrich",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SIGNALCRAFT_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: ['allbirds.com', 'beardbrand.com'], targetPersona: 'cro_agency' }) }}"
+      },
+      "id": "signalcraft-shopify-enrich",
+      "name": "Audit Shopify Stores",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results"
+      },
+      "id": "signalcraft-shopify-split",
+      "name": "Split Store Audits",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.opportunityScore }}",
+              "operation": "largerEqual",
+              "value2": 60
+            }
+          ]
+        }
+      },
+      "id": "signalcraft-shopify-filter",
+      "name": "Filter High-Opportunity Stores",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Audit Shopify Stores": {
+      "main": [
+        [
+          {
+            "node": "Split Store Audits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Store Audits": {
+      "main": [
+        [
+          {
+            "node": "Filter High-Opportunity Stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

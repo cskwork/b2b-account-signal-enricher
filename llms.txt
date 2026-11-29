@@ -1,0 +1,31 @@
+# SignalCraft Labs — B2B Account & Shopify DTC Enrichment API
+
+> Zero-proxy HTTP enrichment API for B2B domains and Shopify/DTC storefronts. Built for Clay, n8n, Make, Zapier, and AI agents with transparent prepaid credit packs ($15 / 1,000 enrichments, $0 on invalid or WAF-blocked targets) and 5 free live lookups per day with no signup.
+
+## Live Links
+- Interactive Live Domain Tester & Docs: https://cskwork.github.io/b2b-account-signal-enricher/
+- Production API Base URL: https://signalcraft-api.vercel.app
+- OpenAPI 3.1 Specification: https://signalcraft-api.vercel.app/api/openapi.json
+- Health & Pricing JSON: https://signalcraft-api.vercel.app/api/health
+- Apify B2B Enricher Actor: https://apify.com/signalcraft-labs/b2b-account-signal-enricher
+- Apify Shopify DTC Enricher Actor: https://apify.com/signalcraft-labs/shopify-dtc-revenue-leak-enricher
+
+## Endpoints
+- `POST https://signalcraft-api.vercel.app/api/v1/trial/b2b` — Free live B2B enrichment (1 domain, up to 5 requests/day per IP, no API key needed).
+- `POST https://signalcraft-api.vercel.app/api/v1/trial/shopify` — Free live Shopify/DTC store audit (1 store, shares 5/day trial quota).
+- `POST https://signalcraft-api.vercel.app/api/v1/b2b/enrich` — Batch B2B enrichment (up to 10 domains/request, `Authorization: Bearer <API_KEY>`). Extracts hiring across 9 public ATS boards (Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee, Workable, Breezy, Teamtailor, BambooHR), DNS + Cloudflare/Google DoH backend SaaS verification stacks, SPF/DMARC, Trust Center & compliance certifications (SOC 2, ISO 27001, HIPAA, GDPR), pricing motion, `/llms.txt` & `security.txt`, and a 0-100 persona-weighted ICP score.
+- `POST https://signalcraft-api.vercel.app/api/v1/shopify/enrich` — Batch Shopify/DTC store audit (up to 10 stores/request, `Authorization: Bearer <API_KEY>`). Extracts Shopify Plus detection, 50+ installed DTC apps, BNPL/payments, shipping & return policies, `/products.json` catalog health (out-of-stock ratio, missing alt tags, thin descriptions), and agency pitch hooks.
+- `GET https://signalcraft-api.vercel.app/api/v1/balance` — Check remaining prepaid credits and usage for an API key.
+
+## Pricing (Prepaid Non-Expiring Credits — No Subscription)
+- Starter Pack: $15 USD for 1,000 enrichments ($0.015 / domain)
+- Growth Pack: $65 USD for 5,000 enrichments ($0.013 / domain)
+- Scale Pack: $240 USD for 20,000 enrichments ($0.012 / domain)
+- Billing guarantee: Invalid URLs, SSRF-blocked targets, and strict WAF-blocked (`unreachable`) domains are automatically refunded and cost 0 credits.
+
+## Ready-to-Import Templates
+- n8n B2B Enrichment Workflow: https://cskwork.github.io/b2b-account-signal-enricher/workflows/n8n-b2b-enrichment.json
+- n8n Shopify DTC Audit Workflow: https://cskwork.github.io/b2b-account-signal-enricher/workflows/n8n-shopify-audit.json
+
+## Contact & Orders
+- Email / PayPal Invoice Orders: csk917@gmail.com

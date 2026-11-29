@@ -1,0 +1,80 @@
+{
+  "name": "SignalCraft B2B Account Enrichment (Direct REST API -> Hot Accounts)",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signalcraft-api.vercel.app/api/v1/b2b/enrich",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SIGNALCRAFT_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: ['linear.app', 'vercel.com', 'stripe.com'], targetPersona: 'dev_ai_tools' }) }}"
+      },
+      "id": "signalcraft-b2b-enrich",
+      "name": "Enrich B2B Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results"
+      },
+      "id": "signalcraft-split-results",
+      "name": "Split Enriched Accounts",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.buyingIntentScore }}",
+              "operation": "largerEqual",
+              "value2": 70
+            }
+          ]
+        }
+      },
+      "id": "signalcraft-filter-hot",
+      "name": "Filter Hot Accounts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Enrich B2B Accounts": {
+      "main": [
+        [
+          {
+            "node": "Split Enriched Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Enriched Accounts": {
+      "main": [
+        [
+          {
+            "node": "Filter Hot Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
