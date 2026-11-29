@@ -16,7 +16,7 @@
   <title>B2B Account Signal Enricher — SignalCraft Labs</title>
   <meta
     name="description"
-    content="Enrich any B2B domain in one zero-proxy Apify run: live Greenhouse, Lever, and Ashby hiring velocity, DNS/DoH SaaS verification stacks, Trust Center compliance, pricing motion, and buying-intent scores."
+    content="Enrich any B2B domain in one zero-proxy Apify run: live Greenhouse, Lever, Ashby, Workable, and BambooHR hiring velocity, DNS/DoH SaaS verification stacks, Trust Center compliance, pricing motion, and buying-intent scores."
   />
   <link rel="canonical" href="https://cskwork.github.io/b2b-account-signal-enricher/" />
   <meta property="og:type" content="website" />
@@ -84,11 +84,11 @@
               rel="noopener noreferrer"
               data-i18n="ctaPrimary"
             >Run on Apify</a>
-            <a class="btn btn-secondary" href="#integrations" data-i18n="ctaSecondary">API &amp; MCP Setup</a>
+            <a class="btn btn-secondary" href="#integrations" data-i18n="ctaSecondary">API, n8n &amp; Clay Setup</a>
           </div>
 
           <p class="hero-footnote" data-i18n="heroFootnote">
-            No external API keys required. Runs on 256 MB serverless memory. Billed only on successfully enriched domains.
+            No external API keys required. Runs on 256 MB serverless memory. Billed only on successfully enriched domains ($0.00005 run start).
           </p>
         </div>
 
@@ -149,7 +149,7 @@
                 <p class="dossier-meta" id="dossier-meta">linear.app · Verified live run 2026-11-29</p>
               </div>
               <div class="score-block" aria-live="polite">
-                <span class="score-value" id="dossier-score">94</span>
+                <span class="score-value" id="dossier-score">100</span>
                 <span class="score-scale">/ 100</span>
                 <span class="tier-tag" id="dossier-tier">Hot</span>
               </div>
@@ -190,36 +190,36 @@
         <div class="spec-row" role="listitem">
           <div class="spec-col-title">
             <h3 data-i18n="layer1Title">Live ATS hiring velocity</h3>
-            <p class="spec-source" data-i18n="layer1Source">Greenhouse · Lever · Ashby · SmartRecruiters · Recruitee</p>
+            <p class="spec-source" data-i18n="layer1Source">Greenhouse · Lever · Ashby · SmartRecruiters · Recruitee · Workable · Breezy · Teamtailor · BambooHR</p>
           </div>
           <p class="spec-fields" data-i18n="layer1Fields">
             Open role count, 30-day newly posted velocity, seven department splits (Engineering/AI, Sales/GTM, Security/GRC, Data, Marketing, Product, Ops), remote ratio, salary transparency, and the 10 most recent roles sorted newest-first.
           </p>
           <p class="spec-why" data-i18n="layer1Why">
-            Every board match carries a matchConfidence label (verified_link or inferred_slug) so outbound pipelines never misattribute jobs on domain slug collisions.
+            Every board match carries a top-level matchConfidence label (verified_link or inferred_slug) with company verification on inferred slugs so outbound pipelines never misattribute jobs on short-slug collisions.
           </p>
         </div>
 
         <div class="spec-row" role="listitem">
           <div class="spec-col-title">
             <h3 data-i18n="layer2Title">DNS/DoH &amp; HTML tech stack</h3>
-            <p class="spec-source" data-i18n="layer2Source">Live HTML · HTTP headers · Node DNS + Cloudflare DoH</p>
+            <p class="spec-source" data-i18n="layer2Source">Live HTML · HTTP headers · Node DNS + Cloudflare &amp; Google DoH</p>
           </div>
           <p class="spec-fields" data-i18n="layer2Fields">
-            Email gateway (Google Workspace, Microsoft 365, Proofpoint, Mimecast), SPF presence, DMARC policy (reject, quarantine, none, missing), 40+ client-side GTM/billing/cloud signatures, and 34 DNS TXT backend SaaS verification tokens.
+            Email gateway (Google Workspace, Microsoft 365, Proofpoint, Mimecast), SPF presence, DMARC policy (reject, quarantine, none, missing), 40+ client-side GTM/billing/cloud signatures, and 38 DNS TXT backend SaaS verification tokens.
           </p>
           <p class="spec-why" data-i18n="layer2Why">
-            Automatic Cloudflare DoH fallback recovers large enterprise TXT records that truncate over standard 512-byte UDP DNS, surfacing OpenAI, Atlassian, Slack, Notion, DocuSign, and Salesforce tokens.
+            Automatic Cloudflare DoH (with Google DoH failover) merges enterprise TXT sets whenever SPF is missing or 3+ TXT records exist, surfacing OpenAI, Atlassian, Slack, Notion, DocuSign, HubSpot, and Salesforce tokens.
           </p>
         </div>
 
         <div class="spec-row" role="listitem">
           <div class="spec-col-title">
             <h3 data-i18n="layer3Title">Commercial, Trust Center &amp; AI readiness</h3>
-            <p class="spec-source" data-i18n="layer3Source">/pricing · /security · /llms.txt · /.well-known/agent-card.json</p>
+            <p class="spec-source" data-i18n="layer3Source">/pricing · /security · /trust · trust.&lt;domain&gt; · /llms.txt · /.well-known/agent-card.json</p>
           </div>
           <p class="spec-fields" data-i18n="layer3Fields">
-            Pricing motion (freemium, self_serve, usage_based, enterprise_sales_led), free trial flag, Trust Center vendor (Vanta, Drata, SafeBase, Whistic, Secureframe), SOC 2 Type II / ISO 27001 / ISO 42001 / HIPAA / GDPR badges, security.txt, and robots.txt AI crawler rules.
+            Pricing motion (freemium, self_serve, usage_based, enterprise_sales_led), free trial flag, Trust Center vendor (Vanta, Drata, SafeBase, Whistic, Secureframe, Conveyor, Sprinto), SOC 2 Type II / ISO 27001 / ISO 42001 / HIPAA / GDPR badges, security.txt, and robots.txt AI crawler rules.
           </p>
           <p class="spec-why" data-i18n="layer3Why">
             Identifies enterprise readiness and AI-search adoption without clicking behind login walls or triggering anti-bot interstitials.
@@ -272,7 +272,7 @@
             <tr>
               <th scope="row" data-i18n="cmpRow3Label">Enterprise DNS TXT coverage</th>
               <td data-i18n="cmpRow3Old">UDP DNS truncates large TXT sets, missing SPF and SaaS tokens</td>
-              <td data-i18n="cmpRow3New">Automatic Cloudflare DoH JSON fallback recovers full enterprise TXT records</td>
+              <td data-i18n="cmpRow3New">Automatic Cloudflare + Google DoH JSON merge recovers full enterprise TXT records</td>
             </tr>
             <tr>
               <th scope="row" data-i18n="cmpRow4Label">External API keys</th>
@@ -280,9 +280,9 @@
               <td data-i18n="cmpRow4New">Zero external keys required; compatible with Apify MCP and x402</td>
             </tr>
             <tr>
-              <th scope="row" data-i18n="cmpRow5Label">Failed or invalid targets</th>
-              <td data-i18n="cmpRow5Old">Charged per start or compute even on malformed URLs</td>
-              <td data-i18n="cmpRow5New">$0.00 charged for invalid or blocked targets; respects maxTotalChargeUsd</td>
+              <th scope="row" data-i18n="cmpRow5Label">Failed or WAF-blocked targets</th>
+              <td data-i18n="cmpRow5Old">Charged per start or compute even on malformed URLs or empty WAF blocks</td>
+              <td data-i18n="cmpRow5New">$0.00 charged for invalid, blocked, or unreachable WAF targets; serialized maxTotalChargeUsd enforcement</td>
             </tr>
           </tbody>
         </table>
@@ -293,7 +293,7 @@
       <div class="section-header">
         <h2 id="pricing-title" data-i18n="pricingTitle">Pay only for successfully enriched domains</h2>
         <p class="section-desc" data-i18n="pricingDesc">
-          Transparent Apify Pay-Per-Event pricing on the primary account-enriched event. No monthly subscription lock-in.
+          Transparent Apify Pay-Per-Event pricing on the primary account-enriched event plus a $0.00005 apify-actor-start event per run (which waives the first 5 seconds of platform compute). No monthly subscription lock-in.
         </p>
       </div>
 
@@ -301,8 +301,8 @@
         <div class="pricing-tiers">
           <div class="tier-row">
             <div>
-              <h3 data-i18n="tierStarterTitle">Free &amp; Starter</h3>
-              <p class="tier-note" data-i18n="tierStarterNote">Test with Apify free monthly credit, then pay per enriched account.</p>
+              <h3 data-i18n="tierFreeTitle">Free plan ($15 / 1k)</h3>
+              <p class="tier-note" data-i18n="tierFreeNote">Test with Apify free monthly credit, then pay per enriched account.</p>
             </div>
             <div class="tier-price">
               <span class="price-amount">$0.015</span>
@@ -312,8 +312,19 @@
 
           <div class="tier-row">
             <div>
-              <h3 data-i18n="tierSilverTitle">Silver plan tier</h3>
-              <p class="tier-note" data-i18n="tierSilverNote">10% volume discount for recurring outbound lists and agencies.</p>
+              <h3 data-i18n="tierBronzeTitle">Starter / Bronze tier ($14 / 1k)</h3>
+              <p class="tier-note" data-i18n="tierBronzeNote">Automatic Bronze discount for Apify Starter accounts running weekly outbound batches.</p>
+            </div>
+            <div class="tier-price">
+              <span class="price-amount">$0.014</span>
+              <span class="price-unit" data-i18n="perDomain">/ domain</span>
+            </div>
+          </div>
+
+          <div class="tier-row">
+            <div>
+              <h3 data-i18n="tierSilverTitle">Scale / Silver tier ($13.50 / 1k)</h3>
+              <p class="tier-note" data-i18n="tierSilverNote">10% volume discount for recurring agency lists and Clay enrichment tables.</p>
             </div>
             <div class="tier-price">
               <span class="price-amount">$0.0135</span>
@@ -323,8 +334,8 @@
 
           <div class="tier-row">
             <div>
-              <h3 data-i18n="tierGoldTitle">Gold &amp; Business tier</h3>
-              <p class="tier-note" data-i18n="tierGoldNote">20% volume discount for high-frequency Clay, CRM, and AI agent pipelines.</p>
+              <h3 data-i18n="tierGoldTitle">Business / Gold tier ($12 / 1k)</h3>
+              <p class="tier-note" data-i18n="tierGoldNote">20% volume discount for high-frequency CRM, n8n, and AI agent pipelines.</p>
             </div>
             <div class="tier-price">
               <span class="price-amount">$0.012</span>
@@ -333,7 +344,7 @@
           </div>
 
           <p class="pricing-guarantee" data-i18n="pricingGuarantee">
-            Invalid URLs and SSRF-blocked targets emit diagnostic rows at $0.00. Set maxTotalChargeUsd on any run to enforce a hard budget stop per domain.
+            Includes $0.00005 apify-actor-start per run (waiving the first 5s of Apify platform compute). Invalid URLs, SSRF-blocked targets, and unreachable WAF-blocked sites emit diagnostic rows at $0.00. Set maxTotalChargeUsd on any run to enforce a hard serialized budget stop.
           </p>
         </div>
 
@@ -371,16 +382,17 @@
           <div class="field-group">
             <label for="plan-tier-select" data-i18n="calcTierLabel">Apify pricing tier</label>
             <select id="plan-tier-select" class="native-select">
-              <option value="0.015" data-i18n="calcOptStarter">Free / Starter ($0.015 / domain)</option>
-              <option value="0.0135" data-i18n="calcOptSilver">Silver ($0.0135 / domain)</option>
-              <option value="0.012" data-i18n="calcOptGold">Gold / Business ($0.012 / domain)</option>
+              <option value="0.015" data-i18n="calcOptFree">Free ($0.015 / domain · $15 / 1k)</option>
+              <option value="0.014" data-i18n="calcOptBronze">Starter / Bronze ($0.014 / domain · $14 / 1k)</option>
+              <option value="0.0135" data-i18n="calcOptSilver">Scale / Silver ($0.0135 / domain · $13.50 / 1k)</option>
+              <option value="0.012" data-i18n="calcOptGold">Business / Gold ($0.012 / domain · $12 / 1k)</option>
             </select>
           </div>
 
           <div class="estimate-result" aria-live="polite">
             <span class="estimate-label" data-i18n="calcTotalLabel">Estimated event charge</span>
             <strong class="estimate-total" id="estimate-total">$15.00</strong>
-            <span class="estimate-sub" id="estimate-sub">1,000 domains × $0.015</span>
+            <span class="estimate-sub" id="estimate-sub">1,000 domains × $0.015 (+ $0.00005 run start)</span>
           </div>
 
           <div class="estimator-cta">
@@ -399,9 +411,9 @@
 
     <section class="content-section" id="integrations" aria-labelledby="integrations-title">
       <div class="section-header">
-        <h2 id="integrations-title" data-i18n="intTitle">Connect to MCP agents, REST API, Clay, or existing datasets</h2>
+        <h2 id="integrations-title" data-i18n="intTitle">Connect to MCP agents, n8n, Clay, REST API, or existing datasets</h2>
         <p class="section-desc" data-i18n="intDesc">
-          Invoke signalcraft-labs/b2b-account-signal-enricher directly from Claude, Cursor, ChatGPT, n8n, or any HTTP client.
+          Invoke signalcraft-labs/b2b-account-signal-enricher directly from Claude, Cursor, ChatGPT, n8n, Clay, or any HTTP client.
         </p>
       </div>
 
@@ -409,6 +421,8 @@
         <div class="snippet-bar">
           <div class="snippet-tabs" role="tablist" aria-label="Integration examples">
             <button type="button" role="tab" class="tab-btn" id="int-tab-mcp" data-snippet="mcp" aria-selected="true" aria-controls="snippet-panel">Apify MCP</button>
+            <button type="button" role="tab" class="tab-btn" id="int-tab-n8n" data-snippet="n8n" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabN8n">n8n Workflow JSON</button>
+            <button type="button" role="tab" class="tab-btn" id="int-tab-clay" data-snippet="clay" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabClay">Clay Column Mapping</button>
             <button type="button" role="tab" class="tab-btn" id="int-tab-curl" data-snippet="curl" aria-selected="false" aria-controls="snippet-panel">REST API</button>
             <button type="button" role="tab" class="tab-btn" id="int-tab-chain" data-snippet="chain" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabChain">Dataset Chain</button>
           </div>
@@ -419,6 +433,23 @@
           <pre class="code-block"><code id="snippet-code"></code></pre>
         </div>
       </div>
+
+      <aside class="sister-actor-card" aria-labelledby="sister-actor-title">
+        <div class="sister-actor-copy">
+          <p class="sister-actor-eyebrow" data-i18n="sisterEyebrow">Companion Actor by SignalCraft Labs</p>
+          <h3 id="sister-actor-title" data-i18n="sisterTitle">Auditing e-commerce or DTC storefronts instead?</h3>
+          <p class="sister-actor-desc" data-i18n="sisterDesc">
+            Try signalcraft-labs/shopify-dtc-revenue-leak-enricher: detects 50+ installed Shopify apps, BNPL options, shipping and return policies, and /products.json merchandising leaks (missing alt text, out-of-stock ratios) in one zero-proxy HTTP pass ($0.015/store).
+          </p>
+        </div>
+        <a
+          class="btn btn-secondary"
+          href="https://apify.com/signalcraft-labs/shopify-dtc-revenue-leak-enricher"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="sisterCta"
+        >View Shopify DTC Enricher</a>
+      </aside>
     </section>
 
     <section class="content-section" id="faq" aria-labelledby="faq-title">
@@ -430,28 +461,28 @@
         <details class="faq-item" open>
           <summary data-i18n="faq1Q">Does this Actor scrape behind logins or collect personal contact data?</summary>
           <p data-i18n="faq1A">
-            No. It reads strictly public web pages, public DNS and Cloudflare DoH records, and official unauthenticated ATS job board JSON endpoints. It never bypasses logins, paywalls, or CAPTCHAs, and does not harvest personal phone numbers or private individual profiles.
+            No. It reads strictly public web pages, public DNS and Cloudflare/Google DoH records, and official unauthenticated ATS job board JSON endpoints. It never bypasses logins, paywalls, or CAPTCHAs, and does not harvest personal phone numbers or private individual profiles.
           </p>
         </details>
 
         <details class="faq-item">
           <summary data-i18n="faq2Q">How does it prevent SSRF or runaway memory usage on untrusted prospect lists?</summary>
           <p data-i18n="faq2A">
-            Every input URL is normalized and checked against a strict SSRF guard that blocks non-HTTP schemes, embedded credentials, loopback, RFC 1918 private networks, cloud metadata IPs (169.254.169.254), IPv4-mapped IPv6 addresses, and redirect hops to private hosts. Each HTTP stream enforces hard timeouts and byte caps (1.5 MB HTML, 2 MB ATS JSON).
+            Every input URL is normalized and checked against a strict SSRF guard with full IPv4 and 128-bit IPv6 range blocking (loopback, RFC 1918 private networks, CGNAT, cloud metadata 169.254.169.254, IPv4-mapped/compatible IPv6, NAT64, 6to4, Teredo, ULA) plus pinned DNS lookups to prevent DNS rebinding TOCTOU. Each HTTP stream enforces shared deadlines and byte caps (1.5 MB HTML, 5 MB ATS JSON).
           </p>
         </details>
 
         <details class="faq-item">
           <summary data-i18n="faq3Q">How does matchConfidence protect against wrong ATS matches?</summary>
           <p data-i18n="faq3A">
-            The enricher first checks links on the target homepage and /careers page and labels direct matches as verified_link. When no link is found, it checks top public ATS slugs and tags them as inferred_slug so downstream Clay or CRM rules can filter or verify accordingly.
+            The enricher first checks links and embedded board tokens on the target homepage and /careers or /jobs pages and labels direct matches as verified_link. When no link is found, it checks public ATS slugs, verifies company overlap (strictly guarding short slugs), and tags matches as inferred_slug so downstream Clay or CRM rules can filter accordingly.
           </p>
         </details>
 
         <details class="faq-item">
           <summary data-i18n="faq4Q">How can I cap spend when enriching large domain lists?</summary>
           <p data-i18n="faq4A">
-            Pass Apify's standard maxTotalChargeUsd option on any run. Because the Actor charges one account-enriched event per domain individually, it stops gracefully the moment your budget ceiling is reached without losing already-enriched rows.
+            Pass Apify's standard maxTotalChargeUsd option on any run. Because the Actor charges one account-enriched event per domain through a serialized queue with pre-charge budget checks, concurrent workers stop cleanly the moment your ceiling is reached without over-charging or losing completed rows.
           </p>
         </details>
       </div>
@@ -464,6 +495,7 @@
       <div class="footer-links">
         <a href="https://apify.com/signalcraft-labs" target="_blank" rel="noopener noreferrer" data-i18n="footerProfile">Creator Profile</a>
         <a href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher" target="_blank" rel="noopener noreferrer" data-i18n="footerActor">Actor Console</a>
+        <a href="https://apify.com/signalcraft-labs/shopify-dtc-revenue-leak-enricher" target="_blank" rel="noopener noreferrer" data-i18n="footerSister">Shopify DTC Enricher</a>
         <a href="#top" data-i18n="footerTop">Back to top</a>
       </div>
     </div>
