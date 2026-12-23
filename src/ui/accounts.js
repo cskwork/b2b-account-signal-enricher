@@ -1,0 +1,145 @@
+// Table that ranks samples and saved lookups, with CSV export and undo.
+
+import { toCsv } from '../domain/csv.js';
+import { entryKey, restoreEntries, stillRemoved } from '../domain/history.js';
+import { COLUMNS, isDiagnostic, number, recordName, scoreRecord, shopifyApps, textList } from '../domain/records.js';
+import { pitchText } from '../i18n/score-text.js';
+import { downloadText } from '../io/files.js';
+import { byId, h } from './dom.js';
+import { t } from './language.js';
+import { tierTag } from './record-view.js';
+
+const word = (key) => (t(key) === key ? String(key).replace(/_/g, ' ') : t(key));
+
+const CELLS = {
+  b2b: [
+    ['colOpenRoles', (record) => String(number(record.openRolesTotal)), true],
+    ['colRecent', (record) => String(number(record.openRolesLast30d)), true],
+    ['colPricing', (record) => word(record.pricingMotion ?? 'unknown')],
+    ['colDmarc', (record) => record.dmarcPolicy ?? t('unknown')],
+    ['colCerts', (record) => textList(record.complianceCertifications).join(', ') || t('noneFound')],
+  ],
+  shopify: [
+    ['colOos', (record) => `${number(record.outOfStockRatePct)}%`, true],
+    ['colAlt', (record) => String(number(record.missingAltImagesCount)), true],
+    ['colShipping', (record) =>
+      Number.isFinite(record.freeShippingThreshold)
+        ? `${record.freeShippingThreshold} ${record.storeCurrency ?? ''}`.trim()
+        : t('noneFound')],
+    ['colApps', (record) => shopifyApps(record).flatMap(({ apps }) => apps).join(', ') || t('noneFound')],
+  ],
+};
+
+// The second option sorts by the first number column of the chosen engine.
+const SORTS = {
+  score: (row) => row.score,
+  metric: (row) => number(row.entry.record.openRolesTotal ?? row.entry.record.outOfStockRatePct),
+  recent: (row) => Date.parse(row.entry.savedAt),
+};
+
+export function setupAccounts({ getState, onOpen, onChange }) {
+  const showSamples = byId('show-samples');
+  const sortSelect = byId('accounts-sort');
+  let removed = null; // { entries, message } until undo, or until every domain in it is looked up again
+
+  function visibleRows() {
+    const { engine, persona, history, samples } = getState();
+    const mine = history.filter((entry) => entry.engine === engine);
+    const mineKeys = new Set(mine.map(entryKey));
+    const extra = showSamples.checked ? samples.filter((entry) => entry.engine === engine && !mineKeys.has(entryKey(entry))) : [];
+    return [...mine, ...extra]
+      .map((entry) => {
+        const result = isDiagnostic(entry.record) ? null : scoreRecord(engine, entry.record, persona);
+        return { entry, result, score: result?.score ?? -1 };
+      })
+      .sort((a, b) => SORTS[sortSelect.value](b) - SORTS[sortSelect.value](a));
+  }
+
+  function rowView(row) {
+    const { engine, current, isBusy } = getState();
+    const { entry, result } = row;
+    const { record } = entry;
+    const name = recordName(record);
+    const isCurrent = current && entryKey(current) === entryKey(entry) && current.isSample === entry.isSample;
+    return h(
+      'tr',
+      { class: isCurrent ? 'is-current' : null },
+      h('th', { scope: 'row' },
+        h('button', { type: 'button', class: 'link-btn', disabled: isBusy, 'aria-label': t('open', { name }), onclick: () => onOpen(entry) }, name),
+        h('span', { class: 'row-meta' }, `${name === record.domain ? '' : `${record.domain} · `}${t(entry.isSample ? 'sample' : 'yourLookup')}`)),
+      h('td', { class: 'is-number', 'data-label': t('colScore') },
+        h('span', { class: 'cell-score' }, h('strong', {}, String(result.score)), tierTag(result.tier))),
+      CELLS[engine].map(([label, value, isNumber]) =>
+        h('td', { class: isNumber ? 'is-number' : null, 'data-label': t(label) }, value(record))),
+      h('td', { class: 'cell-action' },
+        !entry.isSample && h('button', {
+          type: 'button',
+          class: 'btn btn-quiet btn-small',
+          'aria-label': t('removeNamed', { name }),
+          onclick: () => remove([entry], t('removed', { name })),
+        }, t('remove'))),
+    );
+  }
+
+  function remove(entries, message) {
+    removed = { entries, message };
+    const keys = new Set(entries.map(entryKey));
+    onChange((history) => history.filter((entry) => !keys.has(entryKey(entry))));
+    byId('accounts-undo').focus();
+  }
+
+  function render() {
+    const { engine, persona, history } = getState();
+    if (removed && stillRemoved(history, removed.entries).length === 0) removed = null;
+    const rows = visibleRows().filter((row) => row.result);
+    const labels = [engine === 'shopify' ? 'colStore' : 'colAccount', 'colScore', ...CELLS[engine].map(([label]) => label)];
+    byId('accounts-caption').textContent = engine === 'b2b' ? t('tableCaption', { persona: t(persona) }) : '';
+    byId('sort-metric').textContent = t(CELLS[engine][0][0]);
+    byId('accounts-count').textContent = t('rowsShown', { count: rows.length });
+    byId('accounts-head').replaceChildren(
+      ...labels.map((label) => h('th', { scope: 'col' }, t(label))),
+      h('th', { scope: 'col' }, h('span', { class: 'sr-only' }, t('colActions'))),
+    );
+    byId('accounts-body').replaceChildren(...rows.map(rowView));
+    byId('accounts-table').hidden = rows.length === 0;
+    byId('accounts-empty').hidden = rows.length > 0;
+    byId('accounts-empty').textContent = t('tableEmpty');
+    byId('export-csv').disabled = rows.length === 0;
+    byId('clear-history').hidden = !history.some((entry) => entry.engine === engine);
+    byId('accounts-status').hidden = !removed;
+    byId('accounts-message').textContent = removed?.message ?? '';
+    byId('accounts-undo').textContent = t('undo');
+  }
+
+  function exportCsv() {
+    const { engine, persona } = getState();
+    const rows = visibleRows().filter((row) => row.result).map(({ entry, result }) => ({
+      ...entry.record,
+      ...(engine === 'b2b' && {
+        targetPersona: persona,
+        buyingIntentScore: result.score,
+        buyingIntentTier: result.tier,
+        topPitchAngles: result.angles ?? result.pitches.map((pitch) => pitchText(pitch, 'en')),
+      }),
+      source: entry.isSample ? 'sample' : 'lookup',
+    }));
+    downloadText(`signalcraft-${engine}-accounts.csv`, toCsv(rows, [...COLUMNS[engine], 'source']), 'text/csv');
+  }
+
+  showSamples.addEventListener('change', render);
+  sortSelect.addEventListener('change', render);
+  byId('export-csv').addEventListener('click', exportCsv);
+  byId('clear-history').addEventListener('click', () => {
+    const { engine, history } = getState();
+    const entries = history.filter((entry) => entry.engine === engine);
+    remove(entries, t('cleared', { count: entries.length }));
+  });
+  byId('accounts-undo').addEventListener('click', () => {
+    const { entries } = removed;
+    removed = null;
+    onChange((history) => restoreEntries(history, entries));
+    byId('export-csv').focus();
+  });
+
+  return { render };
+}

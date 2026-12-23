@@ -2,58 +2,127 @@
   "name": "SignalCraft B2B Account Enrichment (Direct REST API -> Hot Accounts)",
   "nodes": [
     {
-      "parameters": {
-        "method": "POST",
-        "url": "https://signalcraft-api.vercel.app/api/v1/b2b/enrich",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.SIGNALCRAFT_API_KEY }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ domains: ['linear.app', 'vercel.com', 'stripe.com'], targetPersona: 'dev_ai_tools' }) }}"
-      },
-      "id": "signalcraft-b2b-enrich",
-      "name": "Enrich B2B Accounts",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [240, 300]
+      "parameters": {},
+      "id": "signalcraft-b2b-1",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
     },
     {
       "parameters": {
-        "fieldToSplitOut": "results"
+        "jsCode": "const domains = [\n  \"linear.app\",\n  \"vercel.com\",\n  \"stripe.com\"\n];\nconst batches = [];\nfor (let i = 0; i < domains.length; i += 10) {\n  batches.push({ json: { domains: domains.slice(i, i + 10) } });\n}\nreturn batches;"
       },
-      "id": "signalcraft-split-results",
+      "id": "signalcraft-b2b-2",
+      "name": "Domain batches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signalcraft-api.vercel.app/api/v1/b2b/enrich",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, targetPersona: 'dev_ai_tools' }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "signalcraft-b2b-3",
+      "name": "Enrich B2B Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "id": "signalcraft-b2b-4",
       "name": "Split Enriched Accounts",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
-      "position": [480, 300]
+      "position": [
+        720,
+        300
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "number": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{ $json.buyingIntentScore }}",
-              "operation": "largerEqual",
-              "value2": 70
+              "id": "score-threshold",
+              "leftValue": "={{ $json.buyingIntentScore }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
-      "id": "signalcraft-filter-hot",
+      "id": "signalcraft-b2b-5",
       "name": "Filter Hot Accounts",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [720, 300]
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        300
+      ]
     }
   ],
   "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Domain batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Domain batches": {
+      "main": [
+        [
+          {
+            "node": "Enrich B2B Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Enrich B2B Accounts": {
       "main": [
         [
@@ -76,5 +145,8 @@
         ]
       ]
     }
+  },
+  "settings": {
+    "executionOrder": "v1"
   }
 }

@@ -4,6 +4,7 @@
 
 ## Live Links
 - Interactive Live Domain Tester & Docs: https://cskwork.github.io/b2b-account-signal-enricher/
+- API Reference (endpoints, every field, scoring rules, errors): https://cskwork.github.io/b2b-account-signal-enricher/docs.html
 - Production API Base URL: https://signalcraft-api.vercel.app
 - OpenAPI 3.1 Specification: https://signalcraft-api.vercel.app/api/openapi.json
 - Health & Pricing JSON: https://signalcraft-api.vercel.app/api/health
@@ -26,6 +27,13 @@
 ## Ready-to-Import Templates
 - n8n B2B Enrichment Workflow: https://cskwork.github.io/b2b-account-signal-enricher/workflows/n8n-b2b-enrichment.json
 - n8n Shopify DTC Audit Workflow: https://cskwork.github.io/b2b-account-signal-enricher/workflows/n8n-shopify-audit.json
+
+The templates start with a manual trigger, send 10 domains per request and need a Header Auth credential in the HTTP Request node (name `Authorization`, value `Bearer <API_KEY>`).
+
+## Reading a Record
+- Check `status` first. `ok` and `partial` cost 1 credit. `invalid_domain`, `blocked_unsafe_target` and `unreachable` cost 0 credits and have no score.
+- `openRolesLast30d` counts roles posted or updated in the last 30 days.
+- `matchConfidence` is `verified_link` (board linked from the company's site), `inferred_slug` (found by name) or `none`.
 
 ## Contact & Orders
 - Email / PayPal Invoice Orders: csk917@gmail.com
