@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="color-scheme" content="light" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' stroke='%230066CC' stroke-width='2'/%3E%3Cpath d='M7.5 14.5L10.5 11.5L13 14L16.5 9.5' stroke='%230066CC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+  <title data-i18n="docsPageTitle">API reference | SignalCraft Labs</title>
+  <meta
+    name="description"
+    data-i18n-content="docsPageDescription"
+    content="Endpoints, request and response fields, scoring rules, error codes and n8n setup for the SignalCraft enrichment API."
+  />
+  <link rel="canonical" href="https://cskwork.github.io/b2b-account-signal-enricher/docs.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="API reference | SignalCraft Labs" />
+  <meta property="og:description" content="Endpoints, fields, scoring rules and error codes for the SignalCraft enrichment API." />
+  <meta property="og:url" content="https://cskwork.github.io/b2b-account-signal-enricher/docs.html" />
+  <meta property="og:image" content="https://cskwork.github.io/b2b-account-signal-enricher/share.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./docs.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+      <a class="brand-mark" href="./index.html" aria-label="SignalCraft Labs">
+        <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.5" />
+          <path d="M7.5 14.5L10.5 11.5L13 14L16.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="16.5" cy="9.5" r="1.25" fill="currentColor" />
+        </svg>
+        <span class="brand-name">SignalCraft Labs</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Main" data-i18n-label="navLabel">
+        <a href="./index.html#live-output" data-i18n="navLive">Live tester</a>
+        <a href="./index.html#signals" data-i18n="navSignals">Signals</a>
+        <a href="./index.html#integrations" data-i18n="navIntegrations">Integrations</a>
+        <a href="./index.html#pricing" data-i18n="navPricing">Pricing</a>
+        <a href="./index.html#faq" data-i18n="navFaq">FAQ</a>
+        <a href="./docs.html" aria-current="page" data-i18n="navDocs">API reference</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-label="langLabel">
+          <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="ko" lang="ko" aria-pressed="false">한국어</button>
+        </div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav" data-i18n="menu">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <div class="wrap docs">
+      <nav class="docs-toc" aria-label="On this page" data-i18n-label="docsTocLabel">
+        <div class="docs-toc-list">
+          <a href="#start" data-i18n="docsStart">First request</a>
+          <a href="#auth" data-i18n="docsAuth">Authentication</a>
+          <a href="#endpoints" data-i18n="docsEndpoints">Endpoints</a>
+          <a href="#body" data-i18n="docsBody">Request body</a>
+          <a href="#response" data-i18n="docsResponse">Response</a>
+          <a href="#b2b" data-i18n="docsB2bFields">B2B fields</a>
+          <a href="#shopify" data-i18n="docsShopifyFields">Shopify fields</a>
+          <a href="#scoring" data-i18n="docsScoring">Scoring</a>
+          <a href="#errors" data-i18n="docsErrors">Errors and limits</a>
+          <a href="#n8n" data-i18n="docsN8n">n8n setup</a>
+        </div>
+      </nav>
+      <div class="docs-body">
+        <header class="docs-head">
+          <h1 data-i18n="docsTitle">API reference</h1>
+          <p class="lead" data-i18n="docsLead">An HTTP API that reads company domains and Shopify stores. Every example value below comes from real answers recorded on 23 December 2026.</p>
+          <p><a class="text-link" href="https://signalcraft-api.vercel.app/api/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI 3.1</a></p>
+        </header>
+        <section id="start">
+          <h2 data-i18n="docsStart">First request</h2>
+          <p data-i18n="docsStartText">The free endpoints need no key. Paste this into a terminal to get one full company record.</p>
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-file">Terminal</span>
+              <button type="button" class="btn btn-quiet" data-copy="code-trial" data-i18n="copyCode">Copy code</button>
+            </div>
+            <pre class="code-block" tabindex="0"><code id="code-trial"></code></pre>
+          </div>
+        </section>
+        <section id="auth">
+          <h2 data-i18n="docsAuth">Authentication</h2>
+          <p data-i18n="docsAuthText">Paid endpoints read your key from the Authorization header. Keys start with sc_live_. Keep the key out of URLs and browser code. One key works for B2B and Shopify.</p>
+          <p data-i18n="docsBalanceText">Check your remaining credits with this command. It costs no credit.</p>
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-file">Terminal</span>
+              <button type="button" class="btn btn-quiet" data-copy="code-balance" data-i18n="copyCode">Copy code</button>
+            </div>
+            <pre class="code-block" tabindex="0"><code id="code-balance"></code></pre>
+          </div>
+        </section>
+        <section id="endpoints">
+          <h2 data-i18n="docsEndpoints">Endpoints</h2>
+          <div id="table-endpoints"></div>
+        </section>
+        <section id="body">
+          <h2 data-i18n="docsBody">Request body</h2>
+          <p data-i18n="docsBodyText">The free endpoints take one string in “domain” instead of “domains”, and no options except targetPersona.</p>
+          <div id="table-body"></div>
+          <div class="persona-columns">
+            <div>
+              <h3><code>targetPersona</code> <span data-i18n="engineB2b">B2B Domain</span></h3>
+              <div id="personas-b2b"></div>
+            </div>
+            <div>
+              <h3><code>targetPersona</code> <span data-i18n="engineShopify">Shopify Store</span></h3>
+              <div id="personas-shopify"></div>
+            </div>
+          </div>
+        </section>
+        <section id="response">
+          <h2 data-i18n="docsResponse">Response</h2>
+          <p data-i18n="docsResponseText">Paid endpoints return one record per domain in the results array, plus a summary of the credits used. Free endpoints return the record in result and add remainingTrialLookups and resetAt.</p>
+          <p data-i18n="docsStatusText">Check the record’s status before you use its score.</p>
+          <div id="table-status"></div>
+        </section>
+        <section id="b2b">
+          <h2 data-i18n="docsB2bFields">B2B fields</h2>
+          <div id="fields-b2b"></div>
+        </section>
+        <section id="shopify">
+          <h2 data-i18n="docsShopifyFields">Shopify fields</h2>
+          <div id="fields-shopify"></div>
+        </section>
+        <section id="scoring">
+          <h2 data-i18n="docsScoring">Scoring</h2>
+          <p data-i18n="docsScoringText">Rules that apply add points, and the total stops at 100. Shared rules count for every persona. The rules of your targetPersona come on top. The rules that fired are listed in details.scoreBreakdown. The score sums up public signals. It is not a probability that the company will buy.</p>
+          <div id="table-tiers"></div>
+          <div id="table-rules"></div>
+        </section>
+        <section id="errors">
+          <h2 data-i18n="docsErrors">Errors and limits</h2>
+          <p data-i18n="docsErrorsText">The error body has error.code and error.message. A domain that cannot be read is not an HTTP error. It comes back as a record with its own status.</p>
+          <div id="table-errors"></div>
+        </section>
+        <section id="n8n">
+          <h2 data-i18n="docsN8n">n8n setup</h2>
+          <p data-i18n="docsN8nText">The templates look up domains in groups of 10, split the records and pass on only the accounts with a high score.</p>
+          <ol>
+            <li data-i18n="docsStep1">Create a workflow in n8n and import the file.</li>
+            <li data-i18n="docsStep2">Open the HTTP Request node and add a Header Auth credential. The name is Authorization. The value is Bearer, a space and your key.</li>
+            <li data-i18n="docsStep3">Replace the example domains in the Domain batches node with your list.</li>
+            <li data-i18n="docsStep4">Run the workflow, then connect your CRM or sheet to the true output of the last node.</li>
+          </ol>
+          <div class="cta-row">
+            <a class="btn btn-secondary" href="./workflows/n8n-b2b-enrichment.json" download data-i18n="docsN8nB2b">Download B2B template</a>
+            <a class="btn btn-secondary" href="./workflows/n8n-shopify-audit.json" download data-i18n="docsN8nShopify">Download Shopify template</a>
+            <a class="text-link" href="./index.html#integrations" data-i18n="docsN8nBuilder">Build one with your list</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>SignalCraft Labs</p>
+      <nav aria-label="Footer" data-i18n-label="footerLabel">
+        <a href="./docs.html" data-i18n="navDocs">API reference</a>
+        <a href="https://signalcraft-api.vercel.app/api/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI 3.1</a>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher" target="_blank" rel="noopener noreferrer" data-i18n="footerActor">B2B Actor on Apify</a>
+        <a href="https://apify.com/signalcraft-labs/shopify-dtc-revenue-leak-enricher" target="_blank" rel="noopener noreferrer" data-i18n="footerSister">Shopify Actor on Apify</a>
+        <a href="https://apify.com/signalcraft-labs" target="_blank" rel="noopener noreferrer" data-i18n="footerProfile">Apify profile</a>
+        <a href="https://github.com/cskwork/b2b-account-signal-enricher" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

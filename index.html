@@ -5,27 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; connect-src 'self' https://signalcraft-api.vercel.app; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+    content="default-src 'self'; connect-src 'self' https://signalcraft-api.vercel.app; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';"
   />
   <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#F5F5F7" />
   <link
     rel="icon"
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' stroke='%230066CC' stroke-width='2'/%3E%3Cpath d='M7.5 14.5L10.5 11.5L13 14L16.5 9.5' stroke='%230066CC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
   />
-  <title>B2B Account Signal Enricher — SignalCraft Labs</title>
+  <title data-i18n="pageTitle">B2B Account Signal Enricher | SignalCraft Labs</title>
   <meta
     name="description"
-    content="Enrich any B2B domain in one zero-proxy Apify run: live Greenhouse, Lever, Ashby, Workable, and BambooHR hiring velocity, DNS/DoH SaaS verification stacks, Trust Center compliance, pricing motion, and buying-intent scores."
+    data-i18n-content="pageDescription"
+    content="Send a company domain and get its open roles, SaaS stack, security posture, pricing model and a 0 to 100 buying score as JSON. 5 free lookups a day, no signup."
   />
   <link rel="canonical" href="https://cskwork.github.io/b2b-account-signal-enricher/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="B2B Account Signal Enricher — SignalCraft Labs" />
+  <meta property="og:site_name" content="SignalCraft Labs" />
+  <meta property="og:title" content="B2B Account Signal Enricher | SignalCraft Labs" />
   <meta
     property="og:description"
-    content="Enrich any B2B domain in one zero-proxy Apify run: live ATS hiring velocity, DNS/DoH SaaS stacks, Trust Center certifications, pricing motion, and buying-intent scores."
+    content="Send a company domain and get its open roles, SaaS stack, security posture, pricing model and a 0 to 100 buying score as JSON."
   />
   <meta property="og:url" content="https://cskwork.github.io/b2b-account-signal-enricher/" />
+  <meta property="og:image" content="https://cskwork.github.io/b2b-account-signal-enricher/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The recorded notion.so account record: score 78 of 100, tier Hot" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="./styles.css" />
   <script type="module" src="./app.js"></script>
 </head>
@@ -33,7 +41,7 @@
   <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
 
   <header class="site-header" id="site-header">
-    <div class="header-inner">
+    <div class="wrap header-inner">
       <a class="brand-mark" href="#top" aria-label="SignalCraft Labs">
         <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.5" />
@@ -43,532 +51,460 @@
         <span class="brand-name">SignalCraft Labs</span>
       </a>
 
-      <nav class="primary-nav" aria-label="Primary navigation">
-        <a href="#live-output" data-i18n="navLive">Live Output</a>
+      <nav class="primary-nav" id="primary-nav" aria-label="Main" data-i18n-label="navLabel">
+        <a href="#live-output" data-i18n="navLive">Live tester</a>
         <a href="#signals" data-i18n="navSignals">Signals</a>
-        <a href="#pricing" data-i18n="navPricing">Pricing</a>
         <a href="#integrations" data-i18n="navIntegrations">Integrations</a>
+        <a href="#pricing" data-i18n="navPricing">Pricing</a>
         <a href="#faq" data-i18n="navFaq">FAQ</a>
+        <a href="./docs.html" data-i18n="navDocs">API reference</a>
       </nav>
 
       <div class="header-actions">
-        <div class="lang-switch" role="group" aria-label="Language selection">
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" class="lang-btn" data-lang="ko" aria-pressed="false">한국어</button>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-label="langLabel">
+          <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="ko" lang="ko" aria-pressed="false">한국어</button>
         </div>
-        <a
-          class="header-link"
-          href="https://apify.com/signalcraft-labs"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-i18n="navCreator"
-        >Apify Profile</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav" data-i18n="menu">Menu</button>
       </div>
     </div>
   </header>
 
-  <main id="main-content">
-    <section class="hero-section" id="top" aria-labelledby="hero-title">
-      <div class="hero-grid">
+  <main id="main-content" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap">
         <div class="hero-copy">
           <h1 id="hero-title" data-i18n="heroTitle">Enrich any B2B domain in one zero-proxy pass.</h1>
-          <p class="hero-lead" data-i18n="heroLead">
-            Replace four separate scrapers with one deterministic Apify Actor. Pull live ATS hiring velocity, DNS and DoH backend SaaS stacks, Trust Center certifications, pricing motion, and persona-weighted buying scores in flat Clay columns and nested JSON.
-          </p>
-
-          <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#pricing" data-i18n="ctaBuyApi">Get API Credits ($15 / 1k)</a>
-            <a class="btn btn-secondary" href="#integrations" data-i18n="ctaSecondary">REST API, n8n &amp; Clay</a>
-            <a
-              class="btn btn-quiet"
-              href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-i18n="ctaPrimary"
-            >Run on Apify</a>
+          <div>
+            <p class="lead" data-i18n="heroLead">
+              Send a company domain. Get its open roles, SaaS stack, security posture, pricing model and a 0–100 buying score in one JSON record. Shopify stores work too.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#pricing" data-i18n="ctaBuyApi">Get API Credits ($15 / 1k)</a>
+              <a class="btn btn-secondary" href="#integrations" data-i18n="ctaSecondary">REST API, n8n &amp; Clay</a>
+              <a
+                class="text-link"
+                href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="ctaPrimary"
+              >Run on Apify</a>
+            </div>
           </div>
-
-          <p class="hero-footnote" data-i18n="heroFootnote">
-            No Apify account or external API keys required for Direct REST API. Test up to 5 live domains free below. Billed only on successfully enriched domains ($0 on invalid or WAF-blocked targets).
-          </p>
         </div>
 
-        <article class="dossier-surface" id="live-output" aria-labelledby="dossier-heading">
-          <div class="dossier-toolbar">
-            <form class="trial-bar" id="live-trial-form" novalidate>
-              <div class="trial-header-row">
-                <span class="trial-badge" data-i18n="trialBadge">Live API Tester (Free · No Signup)</span>
-                <div class="engine-switch" role="group" aria-label="Enricher engine">
-                  <button type="button" class="engine-btn" data-engine="b2b" aria-pressed="true" data-i18n="engineB2b">B2B Domain</button>
-                  <button type="button" class="engine-btn" data-engine="shopify" aria-pressed="false" data-i18n="engineShopify">Shopify Store</button>
-                </div>
-              </div>
-              <div class="trial-input-row">
-                <label class="sr-only" for="live-domain-input" data-i18n="trialInputLabel">Domain to enrich live</label>
-                <input
-                  type="text"
-                  id="live-domain-input"
-                  class="native-input trial-input"
-                  placeholder="Enter any domain (e.g. notion.so or allbirds.com)"
-                  autocomplete="off"
-                  spellcheck="false"
-                  maxlength="253"
-                />
-                <button type="submit" class="btn btn-primary trial-submit" id="live-trial-submit" data-i18n="trialSubmit">Run live</button>
-              </div>
-              <p class="trial-status" id="live-trial-status" aria-live="polite" data-i18n="trialHint">
-                Calls https://signalcraft-api.vercel.app live (up to 5 free lookups/day per IP).
-              </p>
-            </form>
-
-            <div class="dossier-toolbar-row">
-              <div class="domain-tabs" role="tablist" aria-label="Verified sample accounts">
-                <button
-                  type="button"
-                  role="tab"
-                  class="tab-btn"
-                  id="tab-linear"
-                  data-domain="linear.app"
-                  aria-selected="true"
-                  aria-controls="dossier-panel"
-                >linear.app</button>
-                <button
-                  type="button"
-                  role="tab"
-                  class="tab-btn"
-                  id="tab-vercel"
-                  data-domain="vercel.com"
-                  aria-selected="false"
-                  aria-controls="dossier-panel"
-                >vercel.com</button>
-                <button
-                  type="button"
-                  role="tab"
-                  class="tab-btn"
-                  id="tab-stripe"
-                  data-domain="stripe.com"
-                  aria-selected="false"
-                  aria-controls="dossier-panel"
-                >stripe.com</button>
-              </div>
-
-              <div class="view-switch" role="group" aria-label="Output format">
-                <button type="button" class="view-btn" data-view="structured" aria-pressed="true" data-i18n="viewStructured">Structured</button>
-                <button type="button" class="view-btn" data-view="json" aria-pressed="false" data-i18n="viewJson">Raw JSON</button>
-              </div>
+        <article class="workbench" id="live-output" aria-labelledby="dossier-heading">
+          <form class="trial-form" id="live-trial-form" novalidate>
+            <div class="segmented" role="group" aria-label="What to look up" data-i18n-label="engineLabel">
+              <button type="button" class="engine-btn" data-engine="b2b" aria-pressed="true" data-i18n="engineB2b">B2B Domain</button>
+              <button type="button" class="engine-btn" data-engine="shopify" aria-pressed="false" data-i18n="engineShopify">Shopify Store</button>
             </div>
-
-            <div class="dossier-toolbar-row persona-row">
-              <label class="persona-label" for="persona-select" data-i18n="personaLabel">ICP Scoring Persona</label>
-              <select id="persona-select" class="native-select">
-                <option value="dev_ai_tools" data-i18n="personaDev">Developer Tools &amp; AI Infra</option>
-                <option value="general_b2b" data-i18n="personaGeneral">General B2B Outbound</option>
-                <option value="sales_gtm_agency" data-i18n="personaAgency">Marketing / SEO / RevOps Agency</option>
-                <option value="security_grc" data-i18n="personaSecurity">Security, Compliance &amp; GRC</option>
-              </select>
+            <div class="field field-grow">
+              <label for="live-domain-input" id="live-domain-label">Company domain</label>
+              <input
+                type="text"
+                id="live-domain-input"
+                class="control"
+                placeholder="notion.so"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                inputmode="url"
+                enterkeyhint="go"
+                maxlength="2048"
+                aria-describedby="live-trial-status"
+              />
             </div>
+            <div class="field">
+              <label for="persona-select" data-i18n="personaLabel">Score for</label>
+              <select id="persona-select" class="control"></select>
+            </div>
+            <button type="submit" class="btn btn-primary" id="live-trial-submit">Run live</button>
+            <button type="button" class="btn btn-quiet" id="live-trial-cancel" data-i18n="cancel" hidden>Cancel</button>
+            <p class="trial-status">
+              <span id="live-trial-status" role="status">5 free lookups per day per IP address. No signup.</span>
+              <span id="quota-line"></span>
+            </p>
+          </form>
+
+          <div class="samples">
+            <span data-i18n="samplesLabel">Recorded samples, no lookup used</span>
+            <div class="sample-buttons" id="sample-buttons"></div>
           </div>
 
-          <div class="dossier-body" id="dossier-panel" role="tabpanel" aria-labelledby="tab-linear">
+          <div class="dossier" id="dossier-panel" aria-busy="false">
             <div class="dossier-header">
-              <div class="dossier-identity">
-                <h2 class="dossier-company" id="dossier-heading">Linear</h2>
-                <p class="dossier-meta" id="dossier-meta">linear.app · Verified live run 2026-11-29</p>
+              <div>
+                <h2 id="dossier-heading" tabindex="-1">Notion</h2>
+                <p class="fine" id="dossier-meta"></p>
               </div>
-              <div class="score-block" aria-live="polite">
-                <span class="score-value" id="dossier-score">100</span>
-                <span class="score-scale">/ 100</span>
-                <span class="tier-tag" id="dossier-tier">Hot</span>
+              <div class="dossier-actions" id="dossier-actions">
+                <div class="segmented" role="group" aria-label="Record format" data-i18n-label="viewLabel">
+                  <button type="button" class="view-btn" data-view="summary" aria-pressed="true" data-i18n="viewStructured">Summary</button>
+                  <button type="button" class="view-btn" data-view="json" aria-pressed="false" data-i18n="viewJson">JSON</button>
+                </div>
+                <button type="button" class="btn btn-quiet" id="copy-link-btn" data-i18n="copyLink">Copy link</button>
               </div>
             </div>
-
             <div id="structured-view">
-              <dl class="signal-readout" id="dossier-readout"></dl>
-
-              <div class="pitch-section">
-                <h3 class="pitch-title" data-i18n="pitchTitle">Data-backed outreach angles</h3>
-                <ul class="pitch-list" id="dossier-pitches"></ul>
-              </div>
+              <noscript><p class="notice">This page needs JavaScript to show records. The API itself works from any HTTP client.</p></noscript>
             </div>
-
-            <div id="json-view" hidden>
-              <div class="code-toolbar">
-                <span class="code-label" id="json-filename">dataset-item.json</span>
+            <div class="json-view" id="json-view" hidden>
+              <div class="code-bar">
+                <span class="code-file" id="json-filename">record.json</span>
                 <button type="button" class="btn btn-quiet" id="copy-json-btn" data-i18n="copyJson">Copy JSON</button>
+                <button type="button" class="btn btn-quiet" id="download-json-btn" data-i18n="download">Download</button>
               </div>
-              <div class="code-scroll">
-                <pre class="code-block"><code id="dossier-json-code"></code></pre>
-              </div>
+              <pre class="code-block" tabindex="0"><code id="dossier-json-code"></code></pre>
             </div>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="content-section" id="signals" aria-labelledby="signals-title">
-      <div class="section-header">
-        <h2 id="signals-title" data-i18n="signalsTitle">Four deterministic signal layers in one HTTP run</h2>
-        <p class="section-desc" data-i18n="signalsDesc">
-          Every field comes from public endpoints, official ATS JSON feeds, and public DNS/DoH records. No headless browser maintenance and no LLM hallucinations.
+    <section class="section" id="accounts" aria-labelledby="accounts-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="accounts-title" data-i18n="accountsTitle">Your accounts, ranked by score</h2>
+          <p data-i18n="accountsDesc">
+            Every domain you look up lands here. Change “Score for” above to rank the B2B list for another buyer. Records stay in this browser, up to 20.
+          </p>
+        </div>
+        <div class="table-bar">
+          <p class="table-count"><strong id="accounts-count"></strong> <span id="accounts-caption"></span></p>
+          <label class="check"><input type="checkbox" id="show-samples" checked /> <span data-i18n="showSamples">Show samples</span></label>
+          <label class="inline-field"><span data-i18n="sortBy">Sort by</span>
+            <select id="accounts-sort" class="control control-small">
+              <option value="score" data-i18n="sortScore">Score</option>
+              <option value="metric" id="sort-metric">Open roles</option>
+              <option value="recent" data-i18n="sortNewest">Newest</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-quiet" id="clear-history" data-i18n="clearHistory" hidden>Remove my lookups</button>
+          <button type="button" class="btn btn-secondary" id="export-csv" data-i18n="exportCsv">Download CSV</button>
+        </div>
+        <p class="undo-bar" id="accounts-status" role="status" hidden>
+          <span id="accounts-message"></span>
+          <button type="button" class="btn btn-quiet btn-small" id="accounts-undo">Undo</button>
         </p>
+        <table class="accounts-table" id="accounts-table" aria-labelledby="accounts-title">
+          <thead><tr id="accounts-head"></tr></thead>
+          <tbody id="accounts-body"></tbody>
+        </table>
+        <p class="empty" id="accounts-empty" hidden></p>
       </div>
+    </section>
 
-      <div class="spec-list" role="list">
-        <div class="spec-row" role="listitem">
-          <div class="spec-col-title">
-            <h3 data-i18n="layer1Title">Live ATS hiring velocity</h3>
-            <p class="spec-source" data-i18n="layer1Source">Greenhouse · Lever · Ashby · SmartRecruiters · Recruitee · Workable · Breezy · Teamtailor · BambooHR</p>
-          </div>
-          <p class="spec-fields" data-i18n="layer1Fields">
-            Open role count, 30-day newly posted velocity, seven department splits (Engineering/AI, Sales/GTM, Security/GRC, Data, Marketing, Product, Ops), remote ratio, salary transparency, and the 10 most recent roles sorted newest-first.
+    <section class="section section-tint" id="signals" aria-labelledby="signals-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="signals-title" data-i18n="signalsTitle">Four signal layers in one record</h2>
+          <p data-i18n="signalsDesc">
+            Every field comes from public pages, official job board feeds and public DNS. No browser automation and no language model. The figures below are recorded API answers.
           </p>
-          <p class="spec-why" data-i18n="layer1Why">
-            Every board match carries a top-level matchConfidence label (verified_link or inferred_slug) with company verification on inferred slugs so outbound pipelines never misattribute jobs on short-slug collisions.
+        </div>
+        <div class="tiles">
+          <article class="tile tile-wide">
+            <h3 data-i18n="layer1Title">Hiring by department</h3>
+            <p data-i18n="layer1Text">Open roles from nine job board systems, split by department, with the share posted or updated in the last 30 days. Each match says whether the board was linked from the company’s site or found by name.</p>
+            <div class="tile-visual" id="show-hiring"></div>
+            <a class="text-link" href="./docs.html#fields-hiring" data-i18n="layer1Link">See hiring fields</a>
+          </article>
+          <article class="tile">
+            <h3 data-i18n="layer2Title">SaaS stack from DNS and HTML</h3>
+            <p data-i18n="layer2Text">Domain verification records show tools that never appear on a website. Large DNS answers are read again over HTTPS, so long records are not cut off.</p>
+            <div class="tile-visual" id="show-stack"></div>
+            <a class="text-link" href="./docs.html#fields-stack" data-i18n="layer2Link">See stack fields</a>
+          </article>
+          <article class="tile">
+            <h3 data-i18n="layer3Title">Security, compliance and pricing</h3>
+            <p data-i18n="layer3Text">Certifications the company names, its Trust Center, email protection, pricing model and AI crawler rules.</p>
+            <div class="tile-visual" id="show-trust"></div>
+            <a class="text-link" href="./docs.html#fields-trust" data-i18n="layer3Link">See trust fields</a>
+          </article>
+          <article class="tile tile-wide">
+            <h3 data-i18n="layer4Title">A score that shows its work</h3>
+            <p data-i18n="layer4Text">Fixed rules add points for what you sell. The record lists every rule that fired and up to three outreach angles. The same input always gives the same score.</p>
+            <div class="tile-visual" id="show-score"></div>
+            <a class="text-link" href="./docs.html#scoring" data-i18n="layer4Link">See how scoring works</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="integrations" aria-labelledby="integrations-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="integrations-title" data-i18n="intTitle">Request builder for REST, n8n, Clay and MCP</h2>
+          <p data-i18n="intDesc">
+            Paste your prospect list. The builder cleans it, splits it into requests of 10 and writes code you can run. Nothing you paste here leaves your browser.
+          </p>
+        </div>
+        <div class="builder">
+          <div class="builder-form">
+            <div class="segmented" role="group" aria-label="What to enrich" data-i18n-label="engineLabel">
+              <button type="button" class="builder-engine-btn" data-engine="b2b" aria-pressed="true" data-i18n="engineB2b">B2B Domain</button>
+              <button type="button" class="builder-engine-btn" data-engine="shopify" aria-pressed="false" data-i18n="engineShopify">Shopify Store</button>
+            </div>
+            <div class="field">
+              <label for="list-input" data-i18n="listLabel">Domains, URLs or work emails</label>
+              <textarea id="list-input" class="control" rows="9" spellcheck="false" autocapitalize="none" placeholder="linear.app&#10;https://vercel.com/pricing&#10;sales@stripe.com" aria-describedby="list-summary"></textarea>
+            </div>
+            <ul class="list-summary" id="list-summary" aria-live="polite"></ul>
+            <div class="field">
+              <label for="builder-persona" data-i18n="personaLabel">Score for</label>
+              <select id="builder-persona" class="control"></select>
+            </div>
+          </div>
+          <div class="builder-output">
+            <div class="snippet-tabs" role="tablist" aria-label="Code format" data-i18n-label="formatLabel">
+              <button type="button" role="tab" id="int-tab-curl" data-snippet="curl" aria-selected="true" aria-controls="snippet-panel">cURL</button>
+              <button type="button" role="tab" id="int-tab-node" data-snippet="node" aria-selected="false" aria-controls="snippet-panel">Node.js</button>
+              <button type="button" role="tab" id="int-tab-python" data-snippet="python" aria-selected="false" aria-controls="snippet-panel">Python</button>
+              <button type="button" role="tab" id="int-tab-n8n" data-snippet="n8n" aria-selected="false" aria-controls="snippet-panel">n8n</button>
+              <button type="button" role="tab" id="int-tab-clay" data-snippet="clay" aria-selected="false" aria-controls="snippet-panel">Clay</button>
+              <button type="button" role="tab" id="int-tab-mcp" data-snippet="mcp" aria-selected="false" aria-controls="snippet-panel">Apify MCP</button>
+              <button type="button" role="tab" id="int-tab-chain" data-snippet="chain" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabChain">Apify dataset</button>
+            </div>
+            <div id="snippet-panel" role="tabpanel" aria-labelledby="int-tab-curl">
+              <p class="snippet-note" id="snippet-note"></p>
+              <div class="code-bar">
+                <span class="code-file" id="snippet-file">enrich.sh</span>
+                <button type="button" class="btn btn-quiet" id="copy-snippet-btn" data-i18n="copyCode">Copy code</button>
+                <button type="button" class="btn btn-quiet" id="download-snippet-btn" data-i18n="download">Download</button>
+              </div>
+              <pre class="code-block" tabindex="0"><code id="snippet-code"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing" aria-labelledby="pricing-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="pricing-title" data-i18n="pricingTitle">Prepaid Direct API credits or Apify Pay-Per-Event</h2>
+          <p data-i18n="pricingDesc">
+            Buy non-expiring Direct REST API credits via PayPal (no Apify account required, works for both B2B and Shopify endpoints) or run directly on Apify Pay-Per-Event. Zero credits charged on invalid or WAF-blocked domains.
           </p>
         </div>
 
-        <div class="spec-row" role="listitem">
-          <div class="spec-col-title">
-            <h3 data-i18n="layer2Title">DNS/DoH &amp; HTML tech stack</h3>
-            <p class="spec-source" data-i18n="layer2Source">Live HTML · HTTP headers · Node DNS + Cloudflare &amp; Google DoH</p>
-          </div>
-          <p class="spec-fields" data-i18n="layer2Fields">
-            Email gateway (Google Workspace, Microsoft 365, Proofpoint, Mimecast), SPF presence, DMARC policy (reject, quarantine, none, missing), 40+ client-side GTM/billing/cloud signatures, and 38 DNS TXT backend SaaS verification tokens.
-          </p>
-          <p class="spec-why" data-i18n="layer2Why">
-            Automatic Cloudflare DoH (with Google DoH failover) merges enterprise TXT sets whenever SPF is missing or 3+ TXT records exist, surfacing OpenAI, Atlassian, Slack, Notion, DocuSign, HubSpot, and Salesforce tokens.
-          </p>
+        <div class="packs">
+          <article class="pack">
+            <h3 data-i18n="pack1Eyebrow">Starter Pack</h3>
+            <p class="pack-price"><strong>$15</strong> <span data-i18n="pack1Credits">1,000 enrichments ($0.015 / ea)</span></p>
+            <p data-i18n="pack1Desc">Best for Clay tables, n8n outbound batches, and trying both B2B &amp; Shopify endpoints.</p>
+            <button type="button" class="btn btn-primary pack-buy-btn" data-pack="pack_1k" data-i18n="pack1Cta">Get 1,000 Credits ($15)</button>
+          </article>
+          <article class="pack pack-featured">
+            <h3 data-i18n="pack2Eyebrow">Growth Pack</h3>
+            <p class="pack-price"><strong>$65</strong> <span data-i18n="pack2Credits">5,000 enrichments ($0.013 / ea)</span></p>
+            <p data-i18n="pack2Desc">13% volume discount for agencies and recurring weekly lead-qualification workflows.</p>
+            <button type="button" class="btn btn-primary pack-buy-btn" data-pack="pack_5k" data-i18n="pack2Cta">Get 5,000 Credits ($65)</button>
+          </article>
+          <article class="pack">
+            <h3 data-i18n="pack3Eyebrow">Scale Pack</h3>
+            <p class="pack-price"><strong>$240</strong> <span data-i18n="pack3Credits">20,000 enrichments ($0.012 / ea)</span></p>
+            <p data-i18n="pack3Desc">20% volume discount for high-frequency CRM syncs, AI agents, and multi-client pipelines.</p>
+            <button type="button" class="btn btn-primary pack-buy-btn" data-pack="pack_20k" data-i18n="pack3Cta">Get 20,000 Credits ($240)</button>
+          </article>
         </div>
 
-        <div class="spec-row" role="listitem">
-          <div class="spec-col-title">
-            <h3 data-i18n="layer3Title">Commercial, Trust Center &amp; AI readiness</h3>
-            <p class="spec-source" data-i18n="layer3Source">/pricing · /security · /trust · trust.&lt;domain&gt; · /llms.txt · /.well-known/agent-card.json</p>
+        <div class="checkout-box" id="checkout-status-box" role="status" hidden>
+          <h3 id="checkout-status-title"></h3>
+          <p id="checkout-status-msg"></p>
+          <div class="checkout-key-row" id="checkout-key-row" hidden>
+            <code id="checkout-api-key"></code>
+            <button type="button" class="btn btn-quiet" id="copy-api-key-btn" data-i18n="copyKey">Copy API Key</button>
           </div>
-          <p class="spec-fields" data-i18n="layer3Fields">
-            Pricing motion (freemium, self_serve, usage_based, enterprise_sales_led), free trial flag, Trust Center vendor (Vanta, Drata, SafeBase, Whistic, Secureframe, Conveyor, Sprinto), SOC 2 Type II / ISO 27001 / ISO 42001 / HIPAA / GDPR badges, security.txt, and robots.txt AI crawler rules.
-          </p>
-          <p class="spec-why" data-i18n="layer3Why">
-            Identifies enterprise readiness and AI-search adoption without clicking behind login walls or triggering anti-bot interstitials.
-          </p>
+          <div class="cta-row" id="checkout-actions"></div>
         </div>
 
-        <div class="spec-row" role="listitem">
-          <div class="spec-col-title">
-            <h3 data-i18n="layer4Title">Persona-weighted scoring &amp; pitch hooks</h3>
-            <p class="spec-source" data-i18n="layer4Source">Deterministic ruleset · Clay flat columns + nested JSON</p>
+        <form class="estimator" id="estimator-form" novalidate>
+          <div class="estimator-input">
+            <h3 data-i18n="calcTitle">Compare both for your list</h3>
+            <div class="field">
+              <label for="domain-count" data-i18n="calcDomainsLabel">Number of domains</label>
+              <div class="stepper">
+                <button type="button" class="btn btn-quiet" id="step-down" aria-label="100 fewer domains" data-i18n-label="stepDown">-100</button>
+                <input type="text" id="domain-count" class="control" value="1000" inputmode="numeric" autocomplete="off" maxlength="9" aria-describedby="domain-count-error" />
+                <button type="button" class="btn btn-quiet" id="step-up" aria-label="100 more domains" data-i18n-label="stepUp">+100</button>
+              </div>
+              <p class="field-error" id="domain-count-error" role="alert" hidden></p>
+            </div>
+            <div class="presets" role="group" aria-label="Common volumes" data-i18n-label="presetsLabel">
+              <button type="button" class="preset-btn" data-count="100">100</button>
+              <button type="button" class="preset-btn" data-count="1000">1,000</button>
+              <button type="button" class="preset-btn" data-count="5000">5,000</button>
+              <button type="button" class="preset-btn" data-count="25000">25,000</button>
+            </div>
+            <div class="field">
+              <label for="plan-tier-select" data-i18n="calcTierLabel">Your Apify plan</label>
+              <select id="plan-tier-select" class="control">
+                <option value="free" data-i18n="calcOptFree">Free ($0.015 / domain · $15 / 1k)</option>
+                <option value="bronze" data-i18n="calcOptBronze">Starter / Bronze ($0.014 / domain · $14 / 1k)</option>
+                <option value="silver" data-i18n="calcOptSilver">Scale / Silver ($0.0135 / domain · $13.50 / 1k)</option>
+                <option value="gold" data-i18n="calcOptGold">Business / Gold ($0.012 / domain · $12 / 1k)</option>
+              </select>
+            </div>
           </div>
-          <p class="spec-fields" data-i18n="layer4Fields">
-            0–100 buying-intent score, Hot / Warm / Nurture / Cold tier, itemized scoreBreakdown, and up to three plain-English outreach hooks tailored to general_b2b, dev_ai_tools, sales_gtm_agency, or security_grc.
-          </p>
-          <p class="spec-why" data-i18n="layer4Why">
-            Flat top-level columns map straight into Clay tables and CSV exports, while nested details power autonomous MCP sales and research agents.
+          <div class="estimator-result" id="estimate-result" aria-live="polite">
+            <div>
+              <h4 data-i18n="packsHeading">API credits</h4>
+              <strong class="total" id="packs-total">$15.00</strong>
+              <p id="packs-sub"></p>
+              <p id="packs-left"></p>
+            </div>
+            <div>
+              <h4 data-i18n="calcTotalLabel">One Apify run</h4>
+              <strong class="total" id="estimate-total">$15.00</strong>
+              <p id="estimate-sub"></p>
+              <p><a class="text-link" href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher" target="_blank" rel="noopener noreferrer" data-i18n="ctaPrimary">Run on Apify</a></p>
+            </div>
+            <p class="verdict" id="estimate-verdict"></p>
+          </div>
+        </form>
+
+        <div class="apify-tiers">
+          <h3 data-i18n="tiersTitle">Apify prices by plan</h3>
+          <dl>
+            <div>
+              <dt data-i18n="tierFreeTitle">Free plan ($15 / 1k)</dt>
+              <dd><strong>$0.015</strong> <span data-i18n="perDomain">/ domain</span></dd>
+              <dd data-i18n="tierFreeNote">Test with Apify free monthly credit, then pay per enriched account.</dd>
+            </div>
+            <div>
+              <dt data-i18n="tierBronzeTitle">Starter / Bronze tier ($14 / 1k)</dt>
+              <dd><strong>$0.014</strong> <span data-i18n="perDomain">/ domain</span></dd>
+              <dd data-i18n="tierBronzeNote">Automatic Bronze discount for Apify Starter accounts running weekly outbound batches.</dd>
+            </div>
+            <div>
+              <dt data-i18n="tierSilverTitle">Scale / Silver tier ($13.50 / 1k)</dt>
+              <dd><strong>$0.0135</strong> <span data-i18n="perDomain">/ domain</span></dd>
+              <dd data-i18n="tierSilverNote">10% volume discount for recurring agency lists and Clay enrichment tables.</dd>
+            </div>
+            <div>
+              <dt data-i18n="tierGoldTitle">Business / Gold tier ($12 / 1k)</dt>
+              <dd><strong>$0.012</strong> <span data-i18n="perDomain">/ domain</span></dd>
+              <dd data-i18n="tierGoldNote">20% volume discount for high-frequency CRM, n8n, and AI agent pipelines.</dd>
+            </div>
+          </dl>
+          <p class="fine" data-i18n="pricingGuarantee">
+            Includes $0.00005 apify-actor-start per run (waiving the first 5s of Apify platform compute). Invalid URLs, SSRF-blocked targets, and unreachable WAF-blocked sites emit diagnostic rows at $0.00. Set maxTotalChargeUsd on any run to enforce a hard serialized budget stop.
           </p>
         </div>
       </div>
     </section>
 
-    <section class="content-section" aria-labelledby="compare-title">
-      <div class="section-header">
-        <h2 id="compare-title" data-i18n="compareTitle">Why one unified pass beats chaining four scrapers</h2>
-        <p class="section-desc" data-i18n="compareDesc">
-          Observed during live Apify Cloud execution (Run 1afEhZeH8Yh7VAq9W on 256 MB memory).
-        </p>
-      </div>
-
-      <div class="table-scroll">
-        <table class="comparison-table">
+    <section class="section section-tint" id="compare" aria-labelledby="compare-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="compare-title" data-i18n="compareTitle">One request instead of four scrapers</h2>
+          <p data-i18n="compareDesc">
+            What changes when hiring, tech stack, compliance and pricing come from one place.
+          </p>
+        </div>
+        <table class="compare-table">
           <thead>
             <tr>
-              <th scope="col" data-i18n="cmpColMetric">Dimension</th>
-              <th scope="col" data-i18n="cmpColChain">Chaining 4 single-purpose Actors</th>
-              <th scope="col" data-i18n="cmpColOurs">B2B Account Signal Enricher</th>
+              <th scope="col" data-i18n="cmpColMetric">What you handle</th>
+              <th scope="col" data-i18n="cmpColChain">Four separate scrapers</th>
+              <th scope="col" data-i18n="cmpColOurs">This API</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row" data-i18n="cmpRow1Label">Workflow setup</th>
-              <td data-i18n="cmpRow1Old">4 separate runs, 4 schemas to merge in Clay or n8n</td>
-              <td data-i18n="cmpRow1New">1 Actor call (or direct sourceDatasetId chain from Google Maps)</td>
+              <th scope="row" data-i18n="cmpRow1Label">Setup</th>
+              <td data-i18n="cmpRow1Old">Four runs and four schemas to join in Clay or n8n</td>
+              <td data-i18n="cmpRow1New">One request, one flat record per domain</td>
             </tr>
             <tr>
-              <th scope="row" data-i18n="cmpRow2Label">Runtime footprint</th>
-              <td data-i18n="cmpRow2Old">Headless Chromium + residential proxies on multiple steps</td>
-              <td data-i18n="cmpRow2New">Pure HTTP + DNS/DoH on 256 MB RAM ($0.0005 observed platform compute per domain)</td>
+              <th scope="row" data-i18n="cmpRow2Label">How pages are read</th>
+              <td data-i18n="cmpRow2Old">Scrapers that use a headless browser also need memory and often proxies</td>
+              <td data-i18n="cmpRow2New">Plain HTTP and DNS. An observed Apify run (1afEhZeH8Yh7VAq9W) used 256 MB of memory and about $0.0005 of compute per domain</td>
             </tr>
             <tr>
-              <th scope="row" data-i18n="cmpRow3Label">Enterprise DNS TXT coverage</th>
-              <td data-i18n="cmpRow3Old">UDP DNS truncates large TXT sets, missing SPF and SaaS tokens</td>
-              <td data-i18n="cmpRow3New">Automatic Cloudflare + Google DoH JSON merge recovers full enterprise TXT records</td>
+              <th scope="row" data-i18n="cmpRow3Label">Long DNS records</th>
+              <td data-i18n="cmpRow3Old">Plain DNS over UDP can cut off large answers, which hides SPF and SaaS records</td>
+              <td data-i18n="cmpRow3New">Read again over HTTPS from Cloudflare, with Google as the fallback</td>
             </tr>
             <tr>
-              <th scope="row" data-i18n="cmpRow4Label">External API keys</th>
-              <td data-i18n="cmpRow4Old">Often requires separate OpenAI, BuiltWith, or DNS keys</td>
-              <td data-i18n="cmpRow4New">Zero external keys required; compatible with Apify MCP and x402</td>
+              <th scope="row" data-i18n="cmpRow4Label">Accounts and keys</th>
+              <td data-i18n="cmpRow4Old">One for each data provider you add</td>
+              <td data-i18n="cmpRow4New">One API key, or your Apify account. Works with Apify MCP and x402</td>
             </tr>
             <tr>
-              <th scope="row" data-i18n="cmpRow5Label">Failed or WAF-blocked targets</th>
-              <td data-i18n="cmpRow5Old">Charged per start or compute even on malformed URLs or empty WAF blocks</td>
-              <td data-i18n="cmpRow5New">$0.00 charged for invalid, blocked, or unreachable WAF targets; serialized maxTotalChargeUsd enforcement</td>
+              <th scope="row" data-i18n="cmpRow5Label">Failed domains</th>
+              <td data-i18n="cmpRow5Old">Depends on each provider’s billing rules</td>
+              <td data-i18n="cmpRow5New">$0 for invalid, blocked or unreachable domains, with the reason in the record</td>
             </tr>
           </tbody>
         </table>
+        <div class="sister">
+          <div>
+            <h3 data-i18n="sisterTitle">Auditing Shopify stores instead?</h3>
+            <p data-i18n="sisterDesc">The same key also reads 50+ Shopify apps, payment options, shipping and return policies, and catalog problems such as missing alt text and out-of-stock variants.</p>
+          </div>
+          <a
+            class="btn btn-secondary"
+            href="https://apify.com/signalcraft-labs/shopify-dtc-revenue-leak-enricher"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="sisterCta"
+          >View Shopify DTC Enricher</a>
+        </div>
       </div>
     </section>
 
-    <section class="content-section" id="pricing" aria-labelledby="pricing-title">
-      <div class="section-header">
-        <h2 id="pricing-title" data-i18n="pricingTitle">Prepaid Direct API credits or Apify Pay-Per-Event</h2>
-        <p class="section-desc" data-i18n="pricingDesc">
-          Buy non-expiring Direct REST API credits via PayPal (no Apify account required, works for both B2B and Shopify endpoints) or run directly on Apify Pay-Per-Event. Zero credits charged on invalid or WAF-blocked domains.
-        </p>
-      </div>
-
-      <div class="packs-grid" aria-label="Prepaid Direct API Credit Packs">
-        <article class="pack-card">
-          <p class="pack-eyebrow" data-i18n="pack1Eyebrow">Starter Pack</p>
-          <div class="pack-price-row">
-            <strong class="pack-price">$15</strong>
-            <span class="pack-unit" data-i18n="pack1Credits">1,000 enrichments ($0.015 / ea)</span>
-          </div>
-          <p class="pack-desc" data-i18n="pack1Desc">Best for Clay tables, n8n outbound batches, and trying both B2B &amp; Shopify endpoints.</p>
-          <button type="button" class="btn btn-primary pack-buy-btn" data-pack="pack_1k" data-i18n="pack1Cta">Get 1,000 Credits ($15)</button>
-        </article>
-
-        <article class="pack-card pack-card-featured">
-          <p class="pack-eyebrow" data-i18n="pack2Eyebrow">Growth Pack</p>
-          <div class="pack-price-row">
-            <strong class="pack-price">$65</strong>
-            <span class="pack-unit" data-i18n="pack2Credits">5,000 enrichments ($0.013 / ea)</span>
-          </div>
-          <p class="pack-desc" data-i18n="pack2Desc">13% volume discount for agencies and recurring weekly lead-qualification workflows.</p>
-          <button type="button" class="btn btn-primary pack-buy-btn" data-pack="pack_5k" data-i18n="pack2Cta">Get 5,000 Credits ($65)</button>
-        </article>
-
-        <article class="pack-card">
-          <p class="pack-eyebrow" data-i18n="pack3Eyebrow">Scale Pack</p>
-          <div class="pack-price-row">
-            <strong class="pack-price">$240</strong>
-            <span class="pack-unit" data-i18n="pack3Credits">20,000 enrichments ($0.012 / ea)</span>
-          </div>
-          <p class="pack-desc" data-i18n="pack3Desc">20% volume discount for high-frequency CRM syncs, AI agents, and multi-client pipelines.</p>
-          <button type="button" class="btn btn-secondary pack-buy-btn" data-pack="pack_20k" data-i18n="pack3Cta">Get 20,000 Credits ($240)</button>
-        </article>
-      </div>
-
-      <div class="checkout-box" id="checkout-status-box" role="status" aria-live="polite" hidden>
-        <p class="checkout-title" id="checkout-status-title"></p>
-        <p class="checkout-msg" id="checkout-status-msg"></p>
-        <div class="checkout-key-row" id="checkout-key-row" hidden>
-          <code class="checkout-key-code" id="checkout-api-key"></code>
-          <button type="button" class="btn btn-quiet" id="copy-api-key-btn" data-i18n="copyKey">Copy API Key</button>
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <div class="section-head">
+          <h2 id="faq-title" data-i18n="faqTitle">Questions about data, accuracy and cost</h2>
+          <p data-i18n="faqDesc">Something missing? Open an issue on GitHub.</p>
+          <a class="text-link" href="https://github.com/cskwork/b2b-account-signal-enricher/issues" target="_blank" rel="noopener noreferrer" data-i18n="faqIssue">Ask on GitHub</a>
         </div>
-        <div class="checkout-actions" id="checkout-actions"></div>
-      </div>
-
-      <div class="pricing-grid">
-        <div class="pricing-tiers">
-          <div class="tier-row">
-            <div>
-              <h3 data-i18n="tierFreeTitle">Free plan ($15 / 1k)</h3>
-              <p class="tier-note" data-i18n="tierFreeNote">Test with Apify free monthly credit, then pay per enriched account.</p>
-            </div>
-            <div class="tier-price">
-              <span class="price-amount">$0.015</span>
-              <span class="price-unit" data-i18n="perDomain">/ domain</span>
-            </div>
-          </div>
-
-          <div class="tier-row">
-            <div>
-              <h3 data-i18n="tierBronzeTitle">Starter / Bronze tier ($14 / 1k)</h3>
-              <p class="tier-note" data-i18n="tierBronzeNote">Automatic Bronze discount for Apify Starter accounts running weekly outbound batches.</p>
-            </div>
-            <div class="tier-price">
-              <span class="price-amount">$0.014</span>
-              <span class="price-unit" data-i18n="perDomain">/ domain</span>
-            </div>
-          </div>
-
-          <div class="tier-row">
-            <div>
-              <h3 data-i18n="tierSilverTitle">Scale / Silver tier ($13.50 / 1k)</h3>
-              <p class="tier-note" data-i18n="tierSilverNote">10% volume discount for recurring agency lists and Clay enrichment tables.</p>
-            </div>
-            <div class="tier-price">
-              <span class="price-amount">$0.0135</span>
-              <span class="price-unit" data-i18n="perDomain">/ domain</span>
-            </div>
-          </div>
-
-          <div class="tier-row">
-            <div>
-              <h3 data-i18n="tierGoldTitle">Business / Gold tier ($12 / 1k)</h3>
-              <p class="tier-note" data-i18n="tierGoldNote">20% volume discount for high-frequency CRM, n8n, and AI agent pipelines.</p>
-            </div>
-            <div class="tier-price">
-              <span class="price-amount">$0.012</span>
-              <span class="price-unit" data-i18n="perDomain">/ domain</span>
-            </div>
-          </div>
-
-          <p class="pricing-guarantee" data-i18n="pricingGuarantee">
-            Includes $0.00005 apify-actor-start per run (waiving the first 5s of Apify platform compute). Invalid URLs, SSRF-blocked targets, and unreachable WAF-blocked sites emit diagnostic rows at $0.00. Set maxTotalChargeUsd on any run to enforce a hard serialized budget stop.
-          </p>
+        <div class="faq-list">
+          <details open>
+            <summary data-i18n="faq5Q">What happens to the domains I look up here?</summary>
+            <p data-i18n="faq5A">The live tester sends the domain and your “Score for” choice to signalcraft-api.vercel.app, which counts free lookups per IP address. This page saves your records, language and choices in your browser only. It has no analytics and sets no cookies. “Remove my lookups” deletes the records.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq1Q">Does it go behind logins or collect personal contact data?</summary>
+            <p data-i18n="faq1A">No logins, paywalls or CAPTCHAs are bypassed. It reads public pages, public DNS records and official job board feeds that need no sign-in. The publicEmails field can contain addresses that the company itself published on its site, such as a support address. Phone numbers and personal profiles are not collected.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq3Q">How do I know the job board belongs to the right company?</summary>
+            <p data-i18n="faq3A">Read matchConfidence. verified_link means the board was linked from or embedded in the company’s own site. inferred_slug means it was found by name and then checked against the company name. Filter out inferred_slug when a wrong match would be costly.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq6Q">Why do some companies show every role as recent?</summary>
+            <p data-i18n="faq6A">openRolesLast30d counts roles posted or updated in the last 30 days. When a company republishes its whole board, that number equals the total, as in the Vercel and Stripe samples. Compare both numbers before you call it growth.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq4Q">How do I cap what a large list costs?</summary>
+            <p data-i18n="faq4A">API credits are prepaid, so a list can never cost more than the credits you hold. On Apify, set maxTotalChargeUsd on the run. The Actor checks the budget before each charge, stops at your limit and keeps the finished rows.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq2Q">Is it safe to send untrusted domain lists?</summary>
+            <p data-i18n="faq2A">Yes. Addresses that point to loopback, private networks or cloud metadata are blocked for IPv4 and IPv6, and DNS results are pinned so that a name cannot change its target mid-request. Downloads stop at 1.5 MB of HTML and 5 MB of job board data.</p>
+          </details>
         </div>
-
-        <form class="estimator-panel" id="estimator-form" novalidate>
-          <h3 data-i18n="calcTitle">Estimate run cost</h3>
-
-          <div class="field-group">
-            <label for="domain-count" data-i18n="calcDomainsLabel">Number of B2B domains</label>
-            <div class="stepper-row">
-              <button type="button" class="btn btn-step" id="step-down" aria-label="Decrease domains by 100">-100</button>
-              <input
-                type="number"
-                id="domain-count"
-                name="domainCount"
-                class="native-input"
-                min="1"
-                max="100000"
-                step="1"
-                value="1000"
-                inputmode="numeric"
-                required
-              />
-              <button type="button" class="btn btn-step" id="step-up" aria-label="Increase domains by 100">+100</button>
-            </div>
-            <p class="field-error" id="domain-count-error" role="alert" hidden></p>
-          </div>
-
-          <div class="preset-row" role="group" aria-label="Volume presets">
-            <button type="button" class="preset-btn" data-count="100">100</button>
-            <button type="button" class="preset-btn" data-count="1000" aria-pressed="true">1,000</button>
-            <button type="button" class="preset-btn" data-count="5000">5,000</button>
-            <button type="button" class="preset-btn" data-count="25000">25,000</button>
-          </div>
-
-          <div class="field-group">
-            <label for="plan-tier-select" data-i18n="calcTierLabel">Apify pricing tier</label>
-            <select id="plan-tier-select" class="native-select">
-              <option value="0.015" data-i18n="calcOptFree">Free ($0.015 / domain · $15 / 1k)</option>
-              <option value="0.014" data-i18n="calcOptBronze">Starter / Bronze ($0.014 / domain · $14 / 1k)</option>
-              <option value="0.0135" data-i18n="calcOptSilver">Scale / Silver ($0.0135 / domain · $13.50 / 1k)</option>
-              <option value="0.012" data-i18n="calcOptGold">Business / Gold ($0.012 / domain · $12 / 1k)</option>
-            </select>
-          </div>
-
-          <div class="estimate-result" aria-live="polite">
-            <span class="estimate-label" data-i18n="calcTotalLabel">Estimated event charge</span>
-            <strong class="estimate-total" id="estimate-total">$15.00</strong>
-            <span class="estimate-sub" id="estimate-sub">1,000 domains × $0.015 (+ $0.00005 run start)</span>
-          </div>
-
-          <div class="estimator-cta">
-            <button type="submit" class="btn btn-secondary" data-i18n="calcRecalc">Update estimate</button>
-            <a
-              class="btn btn-primary"
-              href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-i18n="ctaPrimary"
-            >Run on Apify</a>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <section class="content-section" id="integrations" aria-labelledby="integrations-title">
-      <div class="section-header">
-        <h2 id="integrations-title" data-i18n="intTitle">Connect to MCP agents, n8n, Clay, REST API, or existing datasets</h2>
-        <p class="section-desc" data-i18n="intDesc">
-          Invoke signalcraft-labs/b2b-account-signal-enricher directly from Claude, Cursor, ChatGPT, n8n, Clay, or any HTTP client.
-        </p>
-      </div>
-
-      <div class="snippet-shell">
-        <div class="snippet-bar">
-          <div class="snippet-tabs" role="tablist" aria-label="Integration examples">
-            <button type="button" role="tab" class="tab-btn" id="int-tab-curl" data-snippet="curl" aria-selected="true" aria-controls="snippet-panel" data-i18n="intTabRest">Direct REST API</button>
-            <button type="button" role="tab" class="tab-btn" id="int-tab-n8n" data-snippet="n8n" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabN8n">n8n Workflow JSON</button>
-            <button type="button" role="tab" class="tab-btn" id="int-tab-clay" data-snippet="clay" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabClay">Clay Column Mapping</button>
-            <button type="button" role="tab" class="tab-btn" id="int-tab-mcp" data-snippet="mcp" aria-selected="false" aria-controls="snippet-panel">Apify MCP</button>
-            <button type="button" role="tab" class="tab-btn" id="int-tab-chain" data-snippet="chain" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabChain">Dataset Chain</button>
-          </div>
-          <button type="button" class="btn btn-quiet" id="copy-snippet-btn" data-i18n="copySnippet">Copy snippet</button>
-        </div>
-
-        <div class="code-scroll" id="snippet-panel" role="tabpanel" aria-labelledby="int-tab-curl">
-          <pre class="code-block"><code id="snippet-code"></code></pre>
-        </div>
-      </div>
-
-      <aside class="sister-actor-card" aria-labelledby="sister-actor-title">
-        <div class="sister-actor-copy">
-          <p class="sister-actor-eyebrow" data-i18n="sisterEyebrow">Companion Actor by SignalCraft Labs</p>
-          <h3 id="sister-actor-title" data-i18n="sisterTitle">Auditing e-commerce or DTC storefronts instead?</h3>
-          <p class="sister-actor-desc" data-i18n="sisterDesc">
-            Try signalcraft-labs/shopify-dtc-revenue-leak-enricher: detects 50+ installed Shopify apps, BNPL options, shipping and return policies, and /products.json merchandising leaks (missing alt text, out-of-stock ratios) in one zero-proxy HTTP pass ($0.015/store).
-          </p>
-        </div>
-        <a
-          class="btn btn-secondary"
-          href="https://apify.com/signalcraft-labs/shopify-dtc-revenue-leak-enricher"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-i18n="sisterCta"
-        >View Shopify DTC Enricher</a>
-      </aside>
-    </section>
-
-    <section class="content-section" id="faq" aria-labelledby="faq-title">
-      <div class="section-header">
-        <h2 id="faq-title" data-i18n="faqTitle">Security, compliance &amp; operational details</h2>
-      </div>
-
-      <div class="faq-list">
-        <details class="faq-item" open>
-          <summary data-i18n="faq1Q">Does this Actor scrape behind logins or collect personal contact data?</summary>
-          <p data-i18n="faq1A">
-            No. It reads strictly public web pages, public DNS and Cloudflare/Google DoH records, and official unauthenticated ATS job board JSON endpoints. It never bypasses logins, paywalls, or CAPTCHAs, and does not harvest personal phone numbers or private individual profiles.
-          </p>
-        </details>
-
-        <details class="faq-item">
-          <summary data-i18n="faq2Q">How does it prevent SSRF or runaway memory usage on untrusted prospect lists?</summary>
-          <p data-i18n="faq2A">
-            Every input URL is normalized and checked against a strict SSRF guard with full IPv4 and 128-bit IPv6 range blocking (loopback, RFC 1918 private networks, CGNAT, cloud metadata 169.254.169.254, IPv4-mapped/compatible IPv6, NAT64, 6to4, Teredo, ULA) plus pinned DNS lookups to prevent DNS rebinding TOCTOU. Each HTTP stream enforces shared deadlines and byte caps (1.5 MB HTML, 5 MB ATS JSON).
-          </p>
-        </details>
-
-        <details class="faq-item">
-          <summary data-i18n="faq3Q">How does matchConfidence protect against wrong ATS matches?</summary>
-          <p data-i18n="faq3A">
-            The enricher first checks links and embedded board tokens on the target homepage and /careers or /jobs pages and labels direct matches as verified_link. When no link is found, it checks public ATS slugs, verifies company overlap (strictly guarding short slugs), and tags matches as inferred_slug so downstream Clay or CRM rules can filter accordingly.
-          </p>
-        </details>
-
-        <details class="faq-item">
-          <summary data-i18n="faq4Q">How can I cap spend when enriching large domain lists?</summary>
-          <p data-i18n="faq4A">
-            Pass Apify's standard maxTotalChargeUsd option on any run. Because the Actor charges one account-enriched event per domain through a serialized queue with pre-charge budget checks, concurrent workers stop cleanly the moment your ceiling is reached without over-charging or losing completed rows.
-          </p>
-        </details>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <p class="footer-brand">SignalCraft Labs · signalcraft-labs/b2b-account-signal-enricher</p>
-      <div class="footer-links">
+    <div class="wrap footer-inner">
+      <p>SignalCraft Labs</p>
+      <nav aria-label="Footer" data-i18n-label="footerLabel">
+        <a href="./docs.html" data-i18n="navDocs">API reference</a>
         <a href="https://signalcraft-api.vercel.app/api/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI 3.1</a>
-        <a href="./llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a>
-        <a href="https://apify.com/signalcraft-labs" target="_blank" rel="noopener noreferrer" data-i18n="footerProfile">Creator Profile</a>
-        <a href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher" target="_blank" rel="noopener noreferrer" data-i18n="footerActor">Actor Console</a>
-        <a href="https://apify.com/signalcraft-labs/shopify-dtc-revenue-leak-enricher" target="_blank" rel="noopener noreferrer" data-i18n="footerSister">Shopify DTC Enricher</a>
-        <a href="#top" data-i18n="footerTop">Back to top</a>
-      </div>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher" target="_blank" rel="noopener noreferrer" data-i18n="footerActor">B2B Actor on Apify</a>
+        <a href="https://apify.com/signalcraft-labs/shopify-dtc-revenue-leak-enricher" target="_blank" rel="noopener noreferrer" data-i18n="footerSister">Shopify Actor on Apify</a>
+        <a href="https://apify.com/signalcraft-labs" target="_blank" rel="noopener noreferrer" data-i18n="footerProfile">Apify profile</a>
+        <a href="https://github.com/cskwork/b2b-account-signal-enricher" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
     </div>
   </footer>
 </body>

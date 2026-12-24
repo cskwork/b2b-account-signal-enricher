@@ -1,0 +1,13 @@
+{
+  "name": "b2b-account-signal-enricher-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static site, live API tester and n8n workflows for the SignalCraft enrichment API",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:workflows": "node scripts/build-workflows.mjs"
+  }
+}
