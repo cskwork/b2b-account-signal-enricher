@@ -3,8 +3,8 @@
 // tests/domain.test.mjs compares it with recorded API answers for two personas. Ids of rules that no
 // recording contains are ours, so they are never written into exported JSON.
 
-const DNS_BILLING_VENDORS = new Set(['Stripe', 'Paddle', 'Chargebee', 'Recurly', 'Adyen']);
-const DNS_GTM_VENDORS = new Set([
+export const DNS_BILLING_VENDORS = new Set(['Stripe', 'Paddle', 'Chargebee', 'Recurly', 'Adyen']);
+export const DNS_GTM_VENDORS = new Set([
   'HubSpot', 'Salesforce', 'Marketo', 'Klaviyo', 'Intercom', 'Zendesk', 'Customer.io', 'Mailchimp', 'Brevo',
 ]);
 

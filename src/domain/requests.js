@@ -265,13 +265,13 @@ export function chainInput({ engine, persona }) {
   });
 }
 
-/** `usesList` marks the formats that contain the visitor's own domains. */
+/** `usesList`: contains the visitor's own domains. `usesKey`: needs a SignalCraft key, not an Apify token. */
 export const FORMATS = {
-  curl: { build: curlRequest, usesList: true, file: 'enrich.sh' },
-  node: { build: nodeScript, usesList: true, file: 'enrich.mjs' },
-  python: { build: pythonScript, usesList: true, file: 'enrich.py' },
-  n8n: { build: (request) => json(n8nWorkflow(request)), usesList: true, file: 'signalcraft-n8n-workflow.json' },
-  clay: { build: clayMapping, usesList: false, file: 'clay-mapping.txt' },
-  mcp: { build: mcpConfig, usesList: false, file: 'mcp-config.json' },
-  chain: { build: chainInput, usesList: false, file: 'apify-input.json' },
+  curl: { build: curlRequest, usesList: true, usesKey: true, file: 'enrich.sh' },
+  node: { build: nodeScript, usesList: true, usesKey: true, file: 'enrich.mjs' },
+  python: { build: pythonScript, usesList: true, usesKey: true, file: 'enrich.py' },
+  n8n: { build: (request) => json(n8nWorkflow(request)), usesList: true, usesKey: true, file: 'signalcraft-n8n-workflow.json' },
+  clay: { build: clayMapping, usesList: false, usesKey: true, file: 'clay-mapping.txt' },
+  mcp: { build: mcpConfig, usesList: false, usesKey: false, file: 'mcp-config.json' },
+  chain: { build: chainInput, usesList: false, usesKey: false, file: 'apify-input.json' },
 };

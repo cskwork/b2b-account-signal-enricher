@@ -1,9 +1,11 @@
 // Saves language, choices, lookups and the free-lookup count in this browser only.
 
+import { ENGINES, FORMATS } from '../domain/requests.js';
 import { cleanHistory } from '../domain/history.js';
 import { PERSONAS } from '../domain/scoring.js';
 
 const KEY = 'signalcraft.site.v1';
+const BUILDER_KEY = 'signalcraft.builder.v1';
 
 function read() {
   try {
@@ -52,6 +54,33 @@ export function updateHistory(change, fallback) {
   }
   const history = change(stored);
   return { history, saved: save({ history }) };
+}
+
+/** The request builder's list and choices. They live in this tab only, because a prospect list can hold email addresses. */
+export function loadBuilder(firstPersonas = {}) {
+  let saved = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(BUILDER_KEY));
+  } catch {
+    // Blocked storage or a damaged value: start empty.
+  }
+  return {
+    list: typeof saved?.list === 'string' ? saved.list : '',
+    engine: oneOf(saved?.engine, Object.keys(ENGINES), 'b2b'),
+    format: oneOf(saved?.format, Object.keys(FORMATS), 'curl'),
+    personas: {
+      b2b: oneOf(saved?.personas?.b2b, PERSONAS.b2b, firstPersonas.b2b ?? PERSONAS.b2b[0]),
+      shopify: oneOf(saved?.personas?.shopify, PERSONAS.shopify, firstPersonas.shopify ?? PERSONAS.shopify[0]),
+    },
+  };
+}
+
+export function saveBuilder(state) {
+  try {
+    sessionStorage.setItem(BUILDER_KEY, JSON.stringify(state));
+  } catch {
+    // The builder works without it; only the way back from another page starts empty.
+  }
 }
 
 export function onSavedElsewhere(listener) {

@@ -1,6 +1,6 @@
 // The live tester: form, status line, current record and saved lookups.
 
-import { normalizeDomain } from '../domain/domains.js';
+import { normalizeDomain, personalMailDomain } from '../domain/domains.js';
 import { addEntry, entryKey } from '../domain/history.js';
 import { isDiagnostic } from '../domain/records.js';
 import { PERSONAS } from '../domain/scoring.js';
@@ -16,7 +16,8 @@ import { copyWithFeedback } from './shell.js';
 
 const samples = SAMPLES.map((entry) => ({ ...entry, isSample: true }));
 
-export function setupWorkbench(params) {
+/** Returns the “What you sell” choices, so the request builder can start with the same ones. */
+export function setupWorkbench(params, { onPersonaChange }) {
   const saved = loadSaved();
   const state = {
     engine: saved.engine,
@@ -53,7 +54,10 @@ export function setupWorkbench(params) {
     const { status } = state;
     statusLine.dataset.state = status?.tone ?? '';
     statusLine.textContent = status ? t(status.key, { ...status.params, time }) : quota;
-    byId('quota-line').textContent = status && status.tone !== 'error' ? quota : '';
+    byId('quota-line').replaceChildren(
+      status && status.tone !== 'error' ? `${quota} ` : '',
+      left === 0 ? h('a', { class: 'inline-link', href: '#pricing' }, t('quotaMore')) : '',
+    );
     input.setAttribute('aria-invalid', String(status?.field === true));
   }
 
@@ -135,7 +139,7 @@ export function setupWorkbench(params) {
   // Actions
 
   function setStatus(key, statusParams = {}, tone = 'error') {
-    state.status = key ? { key, params: statusParams, tone, field: key === 'errorEmpty' || key === 'errorInvalid' } : null;
+    state.status = key ? { key, params: statusParams, tone, field: ['errorEmpty', 'errorInvalid', 'errorPersonal'].includes(key) } : null;
   }
 
   function open(entry) {
@@ -157,6 +161,8 @@ export function setupWorkbench(params) {
     if (state.pending) return;
     const typed = input.value.trim();
     if (!typed) return rejectInput('errorEmpty');
+    const mail = personalMailDomain(typed);
+    if (mail) return rejectInput('errorPersonal', { mail });
     const domain = normalizeDomain(typed);
     if (!domain) return rejectInput('errorInvalid', { value: typed.slice(0, 60) });
 
@@ -190,6 +196,9 @@ export function setupWorkbench(params) {
     }
     if (state.quota?.resetAt) save({ quota: state.quota });
     render();
+    // On a phone the answer appears below the screen, so bring it up.
+    const panel = byId('dossier-panel');
+    if (answer.ok && panel.getBoundingClientRect().top > window.innerHeight * 0.6) panel.scrollIntoView({ block: 'start' });
   }
 
   // Events
@@ -221,6 +230,7 @@ export function setupWorkbench(params) {
   personaSelect.addEventListener('change', () => {
     state.personas = { ...state.personas, [state.engine]: personaSelect.value };
     save({ personas: state.personas });
+    onPersonaChange(state.engine, persona());
     if (state.pending) return;
     render();
   });
@@ -267,4 +277,5 @@ export function setupWorkbench(params) {
   } else {
     state.current = newest(state.engine);
   }
+  return state.personas;
 }

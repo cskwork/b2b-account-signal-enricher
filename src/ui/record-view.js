@@ -1,10 +1,15 @@
 // Draws one record. The home page reuses the smaller parts to show what each signal looks like.
 
-import { departmentCounts, isDiagnostic, number, recordName, scoreRecord, shopifyApps, textList } from '../domain/records.js';
+import {
+  JOB_BOARDS, departmentCounts, hasCatalog, hasJobBoard, isBoardRepublished, isDiagnostic, number, recordName, scoreRecord, shopifyApps, shownTier,
+  textList, toolsByUse,
+} from '../domain/records.js';
 import { scoreAccount, TIERS } from '../domain/scoring.js';
-import { pitchText, ruleText } from '../i18n/score-text.js';
+import { pitchText, ruleText, talkingPoint } from '../i18n/score-text.js';
 import { h, safeLink } from './dom.js';
 import { currentLang, formatDate, t } from './language.js';
+
+const DMARC = { reject: 'dmarcReject', quarantine: 'dmarcQuarantine', none: 'dmarcNone', missing: 'dmarcMissing' };
 
 const chips = (items) =>
   items.length > 0
@@ -84,11 +89,12 @@ export function scoreLine(score) {
   );
 }
 
-export const stackFacts = (record) => factList([
-  [t('stackDns'), chips(textList(record.verifiedSaasVendors))],
-  [t('stackWeb'), chips(textList(record.cloudInfraStack))],
-  [t('stackMarketing'), chips([...textList(record.crmMarketingStack), ...textList(record.billingStack), ...textList(record.authSsoStack)])],
-]);
+export const stackFacts = (record) => factList(toolsByUse(record).map(({ id, tools }) => [t(id), chips(tools)]));
+
+/** What the DMARC setting does to a forged email, with the technical value behind it. */
+export function dmarcText(policy) {
+  return Object.hasOwn(DMARC, policy ?? '') ? t(DMARC[policy]) : t('unknown');
+}
 
 const pricingRow = (record) => [t('pricingModel'), known(record.pricingMotion)];
 const crawlerRow = (record) => [t('aiCrawlers'), known(record.robotsAiCrawlerPolicy)];
@@ -96,7 +102,7 @@ const crawlerRow = (record) => [t('aiCrawlers'), known(record.robotsAiCrawlerPol
 export const trustFacts = (record, extraRows = []) => factList([
   [t('certifications'), chips(textList(record.complianceCertifications))],
   [t('trustCenter'), record.hasTrustCenter ? h('span', { class: 'is-yes' }, record.trustCenterVendor ?? t('selfHosted')) : yesNo(false)],
-  [t('dmarc'), h('code', {}, record.dmarcPolicy ?? t('unknown'))],
+  [t('dmarc'), dmarcText(record.dmarcPolicy)],
   [t('spf'), yesNo(record.hasSpf)],
   [t('emailProvider'), record.emailProvider ?? h('span', { class: 'is-missing' }, t('unknown'))],
   ...extraRows,
@@ -116,8 +122,15 @@ const commercialFacts = (record) => factList([
 
 function hiringBlock(record) {
   const board = record.hiringAtsProvider;
-  if (typeof board !== 'string' || !board) return block(t('hiring'), h('p', { class: 'is-missing' }, t('noBoard')));
-  const provider = board.charAt(0).toUpperCase() + board.slice(1);
+  if (!hasJobBoard(record)) {
+    const careers = safeLink(record.details?.keyPages?.careers);
+    return h('section', { class: 'record-block record-block-wide' },
+      h('h3', {}, t('hiring')),
+      h('p', {}, t('noBoard')),
+      h('p', { class: 'fine' }, t('boardsChecked', { boards: JOB_BOARDS.join(', ') })),
+      careers && h('a', { class: 'text-link', href: careers, target: '_blank', rel: 'noopener noreferrer' }, t('openCareers')));
+  }
+  const provider = typeof board === 'string' && board ? board.charAt(0).toUpperCase() + board.slice(1) : t('unknown');
   const remote = record.details?.hiring?.remoteRolesCount;
   return h(
     'section',
@@ -131,17 +144,18 @@ function hiringBlock(record) {
       stat(String(number(record.openRolesLast30d)), t('recentRoles')),
       Number.isFinite(remote) && stat(String(remote), t('remoteRoles')),
     ),
+    isBoardRepublished(record) && h('p', { class: 'notice' }, t('boardRepublished')),
     h('div', { class: 'split' }, hiringBars(record), latestRoles(record, 4)),
   );
 }
 
-/** The API writes English only. Korean is shown when our rules produce exactly the same English lines. */
+/** The API's own lines are short and technical. Ours say the same in plain words, but only when our rules produce exactly those lines. */
 function angleLines(engine, record, result, lang) {
-  if (!result.angles) return result.pitches.map((pitch) => pitchText(pitch, lang));
-  if (lang === 'en' || engine !== 'b2b') return result.angles;
+  if (!result.angles) return result.pitches.map((pitch) => talkingPoint(pitch, lang));
+  if (engine !== 'b2b') return result.angles;
   const { pitches } = scoreAccount(record, record.targetPersona);
-  const isSame = pitches.map((pitch) => pitchText(pitch, 'en')).join('\n') === result.angles.join('\n');
-  return isSame ? pitches.map((pitch) => pitchText(pitch, lang)) : result.angles;
+  const isSame = pitches.map(pitchText).join('\n') === result.angles.join('\n');
+  return isSame ? pitches.map((pitch) => talkingPoint(pitch, lang)) : result.angles;
 }
 
 function anglesBlock(engine, record, result) {
@@ -166,6 +180,7 @@ function money(amount, currency) {
 function shopifyBlocks(record) {
   const outOfStock = number(record.outOfStockRatePct);
   const leaks = textList(record.revenueLeaks);
+  const read = (value) => (hasCatalog(record) ? value : h('span', { class: 'is-missing' }, t('notRead')));
   return [
     h(
       'section',
@@ -181,9 +196,9 @@ function shopifyBlocks(record) {
         'div',
         { class: 'split' },
         factList([
-          [t('outOfStock'), h('span', { class: 'with-meter' }, `${outOfStock}%`, meter(outOfStock))],
-          [t('missingAlt'), String(number(record.missingAltImagesCount))],
-          [t('thinDescriptions'), String(number(record.thinDescriptionsCount))],
+          [t('outOfStock'), read(h('span', { class: 'with-meter' }, `${outOfStock}%`, meter(outOfStock)))],
+          [t('missingAlt'), read(String(number(record.missingAltImagesCount)))],
+          [t('thinDescriptions'), read(String(number(record.thinDescriptionsCount)))],
         ]),
         h('div', { class: 'leaks' }, h('h4', {}, t('leaks')),
           leaks.length > 0 ? h('ul', {}, leaks.map((leak) => h('li', {}, leak))) : h('p', { class: 'is-missing' }, t('noLeaks'))),
@@ -204,15 +219,17 @@ function shopifyBlocks(record) {
 }
 
 function scorePanel(engine, record, persona, result) {
+  const tier = shownTier(engine, record, result.tier);
   const note = engine === 'shopify'
     ? t('shopifyPersonaNote', { persona: known(record.targetPersona) })
     : t(result.source === 'api' ? 'scoredByApi' : 'scoredHere');
   return h(
     'div',
-    { class: 'score-panel' },
+    { class: 'score-panel', 'data-tier': tier },
     h('p', { class: 'score', 'aria-label': t('scoreOf', { score: result.score }) },
-      h('strong', {}, String(result.score)), h('span', {}, '/ 100'), tierTag(result.tier)),
+      h('strong', {}, String(result.score)), h('span', {}, '/ 100'), tierTag(tier)),
     scoreLine(result.score),
+    tier === 'thin' && h('p', { class: 'notice' }, t('thinScore')),
     h('h3', {}, t('whyScore')),
     breakdown(result),
     result.total > 100 && h('p', { class: 'fine' }, t('capped', { total: result.total })),
@@ -247,7 +264,7 @@ export function recordBody({ engine, record }, persona) {
   const result = scoreRecord(engine, record, persona);
   const blocks = engine === 'shopify'
     ? shopifyBlocks(record)
-    : [hiringBlock(record), block(t('stack'), stackFacts(record)), block(t('trust'), trustFacts(record)), h('section', { class: 'record-block record-block-wide' }, h('h3', {}, t('commercial')), commercialFacts(record))];
+    : [hiringBlock(record), block(t('stack'), stackFacts(record), h('p', { class: 'fine' }, t('stackSource'))), block(t('trust'), trustFacts(record)), h('section', { class: 'record-block record-block-wide' }, h('h3', {}, t('commercial')), commercialFacts(record))];
   return h(
     'div',
     { class: 'record' },
@@ -282,7 +299,7 @@ export function recordJson({ engine, record }, persona) {
     targetPersona: persona,
     buyingIntentScore: result.score,
     buyingIntentTier: result.tier,
-    topPitchAngles: result.pitches.map((pitch) => pitchText(pitch, 'en')),
+    topPitchAngles: result.pitches.map(pitchText),
     ...(details && { details: facts }),
   }, null, 2);
 }

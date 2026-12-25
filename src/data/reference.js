@@ -29,7 +29,7 @@ export const STATUSES = [
 ];
 
 export const ERRORS = [
-  ['401', ['Key is missing or wrong.', '키가 없거나 잘못되었습니다.'], ['Check the Authorization header.', 'Authorization 헤더를 확인해 주세요.']],
+  ['401', ['Key is missing or wrong.', '키가 없거나 잘못되었습니다.'], ['Check the Authorization header. No key yet?', 'Authorization 헤더를 확인해 주세요. 키가 아직 없다면 먼저 받아 주세요.'], './index.html#before-buying'],
   ['402', ['Not enough credits.', '크레딧이 부족합니다.'], ['Buy a pack, then send the remaining domains.', '크레딧 팩을 구매한 뒤 남은 도메인을 보내 주세요.']],
   ['422', ['Request body is not valid.', '요청 본문이 올바르지 않습니다.'], ['Send 1 to 10 domains and a persona from this page.', '도메인 1~10개와 이 문서에 있는 persona를 보내 주세요.']],
   ['429', ['Over 60 requests a minute, or the free lookups are used up.', '1분에 60회를 넘었거나 무료 조회를 모두 사용했습니다.'], ['Paid: wait a minute. Free: wait for resetAt.', '유료는 1분 뒤에, 무료는 resetAt 이후에 다시 시도해 주세요.']],
