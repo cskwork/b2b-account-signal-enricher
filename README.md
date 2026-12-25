@@ -88,4 +88,6 @@ The API only accepts browser calls from the published site, so a live lookup fro
 
 `src/domain/scoring.js` is a copy of the API's scoring rules. Change it only together with the API. A test compares it with a recorded API answer.
 
-What the visitor looks up is saved under the `signalcraft.site.v1` key in their browser, up to 20 records. A copied link carries only the engine, domain and persona, so a visitor without that record is asked to run the lookup.
+The API answers `0` open roles when it finds no readable job board. The site shows that as "Not found", marks a low score without hiring data as "Not enough data" and leaves those cells empty in the CSV. The JSON view keeps the API's values.
+
+What the visitor looks up is saved under the `signalcraft.site.v1` key in their browser, up to 20 records. The request builder keeps its list, tab and choices under `signalcraft.builder.v1` in session storage, so they survive a trip to the API reference and are gone when the tab closes. `index.html?format=n8n#integrations` opens the builder on that tab (`curl`, `node`, `python`, `clay`, `mcp` and `chain` work too). A copied link carries only the engine, domain and persona, so a visitor without that record is asked to run the lookup.

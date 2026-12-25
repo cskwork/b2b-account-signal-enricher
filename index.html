@@ -18,7 +18,7 @@
   <meta
     name="description"
     data-i18n-content="pageDescription"
-    content="Send a company domain and get its open roles, SaaS stack, security posture, pricing model and a 0 to 100 buying score as JSON. 5 free lookups a day, no signup."
+    content="Enter a company website and get its open jobs, tools, security setup, pricing and a score from 0 to 100. 5 free lookups a day, no signup. Also as an API."
   />
   <link rel="canonical" href="https://cskwork.github.io/b2b-account-signal-enricher/" />
   <meta property="og:type" content="website" />
@@ -74,38 +74,31 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="wrap">
         <div class="hero-copy">
-          <h1 id="hero-title" data-i18n="heroTitle">Enrich any B2B domain in one zero-proxy pass.</h1>
           <div>
+            <h1 id="hero-title" data-i18n="heroTitle">Enter a company website. See whether to call them first.</h1>
             <p class="lead" data-i18n="heroLead">
-              Send a company domain. Get its open roles, SaaS stack, security posture, pricing model and a 0–100 buying score in one JSON record. Shopify stores work too.
+              For B2B sales teams. We read public pages for open jobs, tools, security and pricing, then sum them up in a score from 0 to 100.
             </p>
-            <div class="cta-row">
-              <a class="btn btn-primary" href="#pricing" data-i18n="ctaBuyApi">Get API Credits ($15 / 1k)</a>
-              <a class="btn btn-secondary" href="#integrations" data-i18n="ctaSecondary">REST API, n8n &amp; Clay</a>
-              <a
-                class="text-link"
-                href="https://apify.com/signalcraft-labs/b2b-account-signal-enricher"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-i18n="ctaPrimary"
-              >Run on Apify</a>
-            </div>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-secondary" href="#pricing" data-i18n="ctaBuyApi">See prices (from $15)</a>
+            <a class="btn btn-secondary" href="#integrations" data-i18n="ctaSecondary">REST API, n8n &amp; Clay</a>
           </div>
         </div>
 
         <article class="workbench" id="live-output" aria-labelledby="dossier-heading">
           <form class="trial-form" id="live-trial-form" novalidate>
             <div class="segmented" role="group" aria-label="What to look up" data-i18n-label="engineLabel">
-              <button type="button" class="engine-btn" data-engine="b2b" aria-pressed="true" data-i18n="engineB2b">B2B Domain</button>
-              <button type="button" class="engine-btn" data-engine="shopify" aria-pressed="false" data-i18n="engineShopify">Shopify Store</button>
+              <button type="button" class="engine-btn" data-engine="b2b" aria-pressed="true" data-i18n="engineB2b">Company</button>
+              <button type="button" class="engine-btn" data-engine="shopify" aria-pressed="false" data-i18n="engineShopify">Shopify store</button>
             </div>
             <div class="field field-grow">
-              <label for="live-domain-input" id="live-domain-label">Company domain</label>
+              <label for="live-domain-input" id="live-domain-label">Company website</label>
               <input
                 type="text"
                 id="live-domain-input"
                 class="control"
-                placeholder="notion.so"
+                placeholder="For example notion.so"
                 autocomplete="off"
                 autocapitalize="none"
                 spellcheck="false"
@@ -116,19 +109,19 @@
               />
             </div>
             <div class="field">
-              <label for="persona-select" data-i18n="personaLabel">Score for</label>
-              <select id="persona-select" class="control"></select>
+              <label for="persona-select" data-i18n="personaLabel">What you sell</label>
+              <select id="persona-select" autocomplete="off" class="control"></select>
             </div>
-            <button type="submit" class="btn btn-primary" id="live-trial-submit">Run live</button>
+            <button type="submit" class="btn btn-primary" id="live-trial-submit">Look up</button>
             <button type="button" class="btn btn-quiet" id="live-trial-cancel" data-i18n="cancel" hidden>Cancel</button>
             <p class="trial-status">
-              <span id="live-trial-status" role="status">5 free lookups per day per IP address. No signup.</span>
+              <span id="live-trial-status" role="status">5 free lookups a day, no signup. People on the same network share them.</span>
               <span id="quota-line"></span>
             </p>
           </form>
 
           <div class="samples">
-            <span data-i18n="samplesLabel">Recorded samples, no lookup used</span>
+            <span data-i18n="samplesLabel">See an example first</span>
             <div class="sample-buttons" id="sample-buttons"></div>
           </div>
 
@@ -165,16 +158,16 @@
     <section class="section" id="accounts" aria-labelledby="accounts-title">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="accounts-title" data-i18n="accountsTitle">Your accounts, ranked by score</h2>
+          <h2 id="accounts-title" data-i18n="accountsTitle">Your companies, ranked by score</h2>
           <p data-i18n="accountsDesc">
-            Every domain you look up lands here. Change “Score for” above to rank the B2B list for another buyer. Records stay in this browser, up to 20.
+            Every company you look up lands here, highest score first. Change “What you sell” above to rank companies again. Records stay in this browser, up to 20.
           </p>
         </div>
         <div class="table-bar">
           <p class="table-count"><strong id="accounts-count"></strong> <span id="accounts-caption"></span></p>
-          <label class="check"><input type="checkbox" id="show-samples" checked /> <span data-i18n="showSamples">Show samples</span></label>
+          <label class="check"><input type="checkbox" id="show-samples" autocomplete="off" checked /> <span data-i18n="showSamples">Show samples</span></label>
           <label class="inline-field"><span data-i18n="sortBy">Sort by</span>
-            <select id="accounts-sort" class="control control-small">
+            <select id="accounts-sort" autocomplete="off" class="control control-small">
               <option value="score" data-i18n="sortScore">Score</option>
               <option value="metric" id="sort-metric">Open roles</option>
               <option value="recent" data-i18n="sortNewest">Newest</option>
@@ -211,8 +204,8 @@
             <a class="text-link" href="./docs.html#fields-hiring" data-i18n="layer1Link">See hiring fields</a>
           </article>
           <article class="tile">
-            <h3 data-i18n="layer2Title">SaaS stack from DNS and HTML</h3>
-            <p data-i18n="layer2Text">Domain verification records show tools that never appear on a website. Large DNS answers are read again over HTTPS, so long records are not cut off.</p>
+            <h3 data-i18n="layer2Title">Tools the company uses</h3>
+            <p data-i18n="layer2Text">Public domain records show tools that never appear on a website. We sort them by what they are used for.</p>
             <div class="tile-visual" id="show-stack"></div>
             <a class="text-link" href="./docs.html#fields-stack" data-i18n="layer2Link">See stack fields</a>
           </article>
@@ -237,23 +230,23 @@
         <div class="section-head">
           <h2 id="integrations-title" data-i18n="intTitle">Request builder for REST, n8n, Clay and MCP</h2>
           <p data-i18n="intDesc">
-            Paste your prospect list. The builder cleans it, splits it into requests of 10 and writes code you can run. Nothing you paste here leaves your browser.
+            Paste your prospect list. The builder cleans it, splits it into requests of 10 and writes a file you can run. Your list never leaves this browser tab and is gone when you close it.
           </p>
         </div>
         <div class="builder">
           <div class="builder-form">
             <div class="segmented" role="group" aria-label="What to enrich" data-i18n-label="engineLabel">
-              <button type="button" class="builder-engine-btn" data-engine="b2b" aria-pressed="true" data-i18n="engineB2b">B2B Domain</button>
-              <button type="button" class="builder-engine-btn" data-engine="shopify" aria-pressed="false" data-i18n="engineShopify">Shopify Store</button>
+              <button type="button" class="builder-engine-btn" data-engine="b2b" aria-pressed="true" data-i18n="engineB2b">Company</button>
+              <button type="button" class="builder-engine-btn" data-engine="shopify" aria-pressed="false" data-i18n="engineShopify">Shopify store</button>
             </div>
             <div class="field">
               <label for="list-input" data-i18n="listLabel">Domains, URLs or work emails</label>
-              <textarea id="list-input" class="control" rows="9" spellcheck="false" autocapitalize="none" placeholder="linear.app&#10;https://vercel.com/pricing&#10;sales@stripe.com" aria-describedby="list-summary"></textarea>
+              <textarea id="list-input" class="control" rows="9" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="linear.app&#10;https://vercel.com/pricing&#10;sales@stripe.com" aria-describedby="list-summary"></textarea>
             </div>
             <ul class="list-summary" id="list-summary" aria-live="polite"></ul>
             <div class="field">
-              <label for="builder-persona" data-i18n="personaLabel">Score for</label>
-              <select id="builder-persona" class="control"></select>
+              <label for="builder-persona" data-i18n="personaLabel">What you sell</label>
+              <select id="builder-persona" autocomplete="off" class="control"></select>
             </div>
           </div>
           <div class="builder-output">
@@ -267,7 +260,11 @@
               <button type="button" role="tab" id="int-tab-chain" data-snippet="chain" aria-selected="false" aria-controls="snippet-panel" data-i18n="intTabChain">Apify dataset</button>
             </div>
             <div id="snippet-panel" role="tabpanel" aria-labelledby="int-tab-curl">
-              <p class="snippet-note" id="snippet-note"></p>
+              <div class="snippet-note" id="snippet-note"></div>
+              <p class="key-hint" id="key-hint">
+                <span data-i18n="keyHint">You need an API key. It comes by email after you order a credit pack.</span>
+                <a class="inline-link" href="#before-buying" data-i18n="getKey">How to get a key</a>
+              </p>
               <div class="code-bar">
                 <span class="code-file" id="snippet-file">enrich.sh</span>
                 <button type="button" class="btn btn-quiet" id="copy-snippet-btn" data-i18n="copyCode">Copy code</button>
@@ -283,10 +280,17 @@
     <section class="section" id="pricing" aria-labelledby="pricing-title">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="pricing-title" data-i18n="pricingTitle">Prepaid Direct API credits or Apify Pay-Per-Event</h2>
+          <h2 id="pricing-title" data-i18n="pricingTitle">From $15 for 1,000 companies. You pay once.</h2>
           <p data-i18n="pricingDesc">
-            Buy non-expiring Direct REST API credits via PayPal (no Apify account required, works for both B2B and Shopify endpoints) or run directly on Apify Pay-Per-Event. Zero credits charged on invalid or WAF-blocked domains.
+            This is not a subscription, so nothing renews by itself. Credits do not expire, and a company we cannot read costs nothing.
           </p>
+        </div>
+
+        <div class="credit-use">
+          <p data-i18n="creditUse">
+            Credits do not work in the lookup box on this page. We email you an API key, and you put it into an automation tool such as n8n or Clay, or a developer adds it to your own system.
+          </p>
+          <a class="text-link" href="./docs.html#n8n" data-i18n="creditUseLink">See the steps in n8n</a>
         </div>
 
         <div class="packs">
@@ -320,9 +324,53 @@
           <div class="cta-row" id="checkout-actions"></div>
         </div>
 
+        <section class="buying-facts" id="before-buying" aria-labelledby="buying-title">
+          <h3 id="buying-title" data-i18n="buyTitle">Before you pay</h3>
+          <dl>
+            <div>
+              <dt data-i18n="buyWhereTerm">Where you use it</dt>
+              <dd>
+                <span data-i18n="buyWhere">In a tool that accepts an API key: n8n, Clay, or a program your developer writes. n8n and Clay are separate services and may charge their own fee. This page has nowhere to enter a key and stays at 5 free lookups a day after you buy. If you have none of these tools and no developer, do not buy yet.</span>
+                <a class="inline-link" href="#integrations" data-i18n="buyWhereLink">See the file for each tool</a>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="buyPayTerm">Payment</dt>
+              <dd data-i18n="buyPay">One payment per pack through PayPal. There is no subscription to cancel, and we never charge again without a new order.</dd>
+            </div>
+            <div>
+              <dt data-i18n="buyKeyTerm">How you get your key</dt>
+              <dd data-i18n="buyKey">Choose a pack above and ask for a PayPal invoice by email. Once the payment is confirmed, we send your API key by email. One key works for companies and Shopify stores.</dd>
+            </div>
+            <div>
+              <dt data-i18n="buyUseTerm">What uses a credit</dt>
+              <dd data-i18n="buyUse">One company you get a record for, even a partial one, uses 1 credit. A wrong address or a site that blocks us uses 0.</dd>
+            </div>
+            <div>
+              <dt data-i18n="buyLimitTerm">Limits</dt>
+              <dd data-i18n="buyLimit">Up to 60 requests a minute with 10 companies each. There is no daily limit, and you can never spend more than the credits you hold.</dd>
+            </div>
+            <div>
+              <dt data-i18n="buyRefundTerm">Refunds</dt>
+              <dd>
+                <span data-i18n="buyRefund">We have not published refund terms for unused credits yet. Please ask by email before you pay, and try the 5 free lookups first.</span>
+                <a class="inline-link" href="mailto:csk917@gmail.com?subject=SignalCraft%20refund%20terms" data-i18n="buyRefundAsk">Ask about refunds</a>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="buyContactTerm">Seller and contact</dt>
+              <dd>
+                <span data-i18n="buyContact">SignalCraft Labs sells and runs this service. For orders, payments or help, write to</span>
+                <a class="inline-link" href="mailto:csk917@gmail.com">csk917@gmail.com</a>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
         <form class="estimator" id="estimator-form" novalidate>
           <div class="estimator-input">
-            <h3 data-i18n="calcTitle">Compare both for your list</h3>
+            <h3 data-i18n="calcTitle">Already on Apify? Compare the price</h3>
+            <p class="fine" data-i18n="calcNote">Apify is a separate service that bills you after each run. Without an Apify account, you can skip this comparison.</p>
             <div class="field">
               <label for="domain-count" data-i18n="calcDomainsLabel">Number of domains</label>
               <div class="stepper">
@@ -340,7 +388,7 @@
             </div>
             <div class="field">
               <label for="plan-tier-select" data-i18n="calcTierLabel">Your Apify plan</label>
-              <select id="plan-tier-select" class="control">
+              <select id="plan-tier-select" autocomplete="off" class="control">
                 <option value="free" data-i18n="calcOptFree">Free ($0.015 / domain · $15 / 1k)</option>
                 <option value="bronze" data-i18n="calcOptBronze">Starter / Bronze ($0.014 / domain · $14 / 1k)</option>
                 <option value="silver" data-i18n="calcOptSilver">Scale / Silver ($0.0135 / domain · $13.50 / 1k)</option>
@@ -365,8 +413,8 @@
           </div>
         </form>
 
-        <div class="apify-tiers">
-          <h3 data-i18n="tiersTitle">Apify prices by plan</h3>
+        <details class="apify-tiers">
+          <summary data-i18n="tiersTitle">Apify prices by plan</summary>
           <dl>
             <div>
               <dt data-i18n="tierFreeTitle">Free plan ($15 / 1k)</dt>
@@ -390,9 +438,9 @@
             </div>
           </dl>
           <p class="fine" data-i18n="pricingGuarantee">
-            Includes $0.00005 apify-actor-start per run (waiving the first 5s of Apify platform compute). Invalid URLs, SSRF-blocked targets, and unreachable WAF-blocked sites emit diagnostic rows at $0.00. Set maxTotalChargeUsd on any run to enforce a hard serialized budget stop.
+            Apify adds $0.00005 for each run you start. Wrong addresses and sites we cannot read cost $0.00. To set a spending limit, enter an amount as maxTotalChargeUsd in the run options, and the run stops there.
           </p>
-        </div>
+        </details>
       </div>
     </section>
 
@@ -460,13 +508,22 @@
       <div class="wrap faq">
         <div class="section-head">
           <h2 id="faq-title" data-i18n="faqTitle">Questions about data, accuracy and cost</h2>
-          <p data-i18n="faqDesc">Something missing? Open an issue on GitHub.</p>
-          <a class="text-link" href="https://github.com/cskwork/b2b-account-signal-enricher/issues" target="_blank" rel="noopener noreferrer" data-i18n="faqIssue">Ask on GitHub</a>
+          <p data-i18n="faqDesc">Did not find your answer? Send us an email.</p>
+          <p><a class="text-link" href="mailto:csk917@gmail.com">csk917@gmail.com</a></p>
+          <p class="fine"><a class="text-link" href="https://github.com/cskwork/b2b-account-signal-enricher/issues" target="_blank" rel="noopener noreferrer" data-i18n="faqIssue">Developers can also open an issue on GitHub</a></p>
         </div>
         <div class="faq-list">
           <details open>
+            <summary data-i18n="faq7Q">Is this a subscription? Can I cancel or get a refund?</summary>
+            <p data-i18n="faq7A">No subscription. You pay once per pack and nothing renews, so there is nothing to cancel. Credits do not expire. We have not published refund terms for unused credits yet, so please ask by email before you pay.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq8Q">The score is low or says “Not enough data”. Should I skip the company?</summary>
+            <p data-i18n="faq8A">Not for that reason alone. We only read nine job board systems, so for many companies we find no job posts. Those records say “Not found” and “Not enough data” instead of zero and Cold. Use the facts we did find, and check the company’s own careers page.</p>
+          </details>
+          <details>
             <summary data-i18n="faq5Q">What happens to the domains I look up here?</summary>
-            <p data-i18n="faq5A">The live tester sends the domain and your “Score for” choice to signalcraft-api.vercel.app, which counts free lookups per IP address. This page saves your records, language and choices in your browser only. It has no analytics and sets no cookies. “Remove my lookups” deletes the records.</p>
+            <p data-i18n="faq5A">The live tester sends the domain and your “What you sell” choice to signalcraft-api.vercel.app, which counts free lookups per IP address. This page saves your records, language and choices in your browser only, and forgets the list in the request builder when you close the tab. It has no analytics and sets no cookies. “Remove my lookups” deletes the records.</p>
           </details>
           <details>
             <summary data-i18n="faq1Q">Does it go behind logins or collect personal contact data?</summary>
@@ -495,7 +552,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>SignalCraft Labs</p>
+      <p><strong>SignalCraft Labs</strong> <a href="mailto:csk917@gmail.com">csk917@gmail.com</a></p>
       <nav aria-label="Footer" data-i18n-label="footerLabel">
         <a href="./docs.html" data-i18n="navDocs">API reference</a>
         <a href="https://signalcraft-api.vercel.app/api/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI 3.1</a>

@@ -3,12 +3,14 @@ import test from 'node:test';
 import golden from './fixtures/golden-scores.json' with { type: 'json' };
 import { SAMPLES } from '../src/data/samples.js';
 import { toCsv } from '../src/domain/csv.js';
-import { normalizeDomain, parseDomainList, toBatches } from '../src/domain/domains.js';
+import { normalizeDomain, parseDomainList, personalMailDomain, toBatches } from '../src/domain/domains.js';
 import { HISTORY_LIMIT, addEntry, cleanHistory, restoreEntries, stillRemoved } from '../src/domain/history.js';
 import { apifyCost, cheapestPacks, formatUsd, parseCount } from '../src/domain/pricing.js';
-import { departmentCounts, isDiagnostic, scoreRecord } from '../src/domain/records.js';
+import {
+  departmentCounts, hasJobBoard, isBoardRepublished, isDiagnostic, scoreRecord, sheetRecord, shownTier, toolsByUse,
+} from '../src/domain/records.js';
 import { scoreAccount } from '../src/domain/scoring.js';
-import { pitchText } from '../src/i18n/score-text.js';
+import { pitchText, talkingPoint } from '../src/i18n/score-text.js';
 
 const record = (domain) => SAMPLES.find((entry) => entry.record.domain === domain).record;
 
@@ -61,7 +63,7 @@ test('scores match the scorer that the site shipped before', () => {
     const result = scoreAccount(record(domain), persona);
     assert.equal(result.score, expected.score, key);
     assert.equal(result.tier, expected.tier, key);
-    if (lang === 'en') assert.deepEqual(result.pitches.map((pitch) => pitchText(pitch, 'en')), expected.pitches, key);
+    if (lang === 'en') assert.deepEqual(result.pitches.map((pitch) => pitchText(pitch)), expected.pitches, key);
     else assert.equal(result.pitches.length, expected.pitches.length, key);
   }
 });
@@ -73,7 +75,7 @@ test('browser rules reproduce real API answers for two personas, rule by rule', 
     const result = scoreAccount(answer, persona);
     assert.equal(result.score, answer.buyingIntentScore);
     assert.equal(result.tier, answer.buyingIntentTier);
-    assert.deepEqual(result.pitches.map((pitch) => pitchText(pitch, 'en')), answer.topPitchAngles);
+    assert.deepEqual(result.pitches.map((pitch) => pitchText(pitch)), answer.topPitchAngles);
     assert.deepEqual(
       result.rules.map(({ signal, points }) => ({ signal, points })),
       answer.details.scoreBreakdown.map(({ signal, points }) => ({ signal, points })),
@@ -180,4 +182,71 @@ test('undo brings removed lookups back but never replaces a newer one', () => {
 
   const full = Array.from({ length: HISTORY_LIMIT }, (_, index) => entry(`d${index}.com`, 10 + index));
   assert.equal(restoreEntries(full, [entry('e.com', 40)]).length, HISTORY_LIMIT);
+});
+
+test('private mailboxes are left out of a list, company addresses and bare domains stay', () => {
+  const list = parseDomainList('kim@gmail.com, sales@stripe.com; lee@naver.com naver.com mailto:park@hanmail.net');
+  assert.deepEqual(list.domains, ['stripe.com', 'naver.com']);
+  assert.deepEqual(list.personal, ['kim@gmail.com', 'lee@naver.com', 'mailto:park@hanmail.net']);
+  assert.deepEqual(list.rejected, []);
+  assert.equal(personalMailDomain(' Kim@Gmail.com '), 'gmail.com');
+  for (const other of ['gmail.com', 'https://gmail.com/', 'kim@monami.com', 'https://medium.com/@kim', '', null]) assert.equal(personalMailDomain(other), null, String(other));
+});
+
+// The parts of a real answer for a company without a readable job board.
+const unread = {
+  domain: 'a.com', status: 'ok', targetPersona: 'general_b2b', buyingIntentScore: 6, buyingIntentTier: 'cold', hiringAtsProvider: null,
+  matchConfidence: 'none', openRolesTotal: 0, openRolesLast30d: 0, hiringEngineeringAi: 0, dmarcPolicy: 'none', emailProvider: 'Microsoft 365',
+};
+
+test('a company without a readable job board is missing data, not a cold company with 0 jobs', () => {
+  assert.equal(hasJobBoard(unread), false);
+  assert.equal(shownTier('b2b', unread, 'cold'), 'thin');
+  assert.equal(shownTier('b2b', unread, 'nurture'), 'thin');
+  assert.equal(shownTier('b2b', unread, 'warm'), 'warm');
+  const emptyBoard = { ...unread, hiringAtsProvider: 'lever' };
+  assert.equal(shownTier('b2b', emptyBoard, 'cold'), 'cold');
+  assert.equal(shownTier('shopify', { domain: 'a.com' }, 'cold'), 'cold');
+  assert.equal(sheetRecord('b2b', unread).openRolesTotal, null);
+  assert.equal(sheetRecord('b2b', emptyBoard).openRolesTotal, 0);
+  assert.equal(sheetRecord('shopify', { domain: 'a.com', outOfStockRatePct: 0 }).outOfStockRatePct, null);
+  assert.equal(unread.openRolesTotal, 0); // the record itself keeps the API's value
+});
+
+test('isBoardRepublished marks boards where every post looks new', () => {
+  assert.deepEqual(['stripe.com', 'vercel.com', 'figma.com'].map((domain) => isBoardRepublished(record(domain))), [true, true, false]);
+  assert.equal(isBoardRepublished({ openRolesTotal: 3, openRolesLast30d: 3 }), false);
+  assert.equal(isBoardRepublished(unread), false);
+});
+
+test('toolsByUse files each tool by its use, once, wherever the API saw it', () => {
+  const groups = (item) => Object.fromEntries(toolsByUse(item).map(({ id, tools }) => [id, tools]));
+  assert.deepEqual(groups(record('figma.com')).toolsBilling, ['Stripe']);
+  assert.deepEqual(groups({ verifiedSaasVendors: ['HubSpot', 'Zoom'] }).toolsMarketing, ['HubSpot']);
+  assert.deepEqual(groups({ verifiedSaasVendors: ['HubSpot'], crmMarketingStack: ['HubSpot'] }).toolsMarketing, ['HubSpot']);
+  for (const domain of ['figma.com', 'linear.app', 'vercel.com', 'stripe.com', 'notion.so']) {
+    const item = record(domain);
+    const all = [...new Set([item.verifiedSaasVendors, item.crmMarketingStack, item.billingStack, item.authSsoStack, item.cloudInfraStack].flat())];
+    assert.deepEqual(toolsByUse(item).flatMap(({ tools }) => tools).sort(), all.sort(), domain);
+  }
+});
+
+test('every talking point says what it means before the technical name', () => {
+  const ids = new Set();
+  const check = (item) => {
+    for (const persona of ['general_b2b', 'dev_ai_tools', 'sales_gtm_agency', 'security_grc']) {
+      for (const pitch of scoreAccount(item, persona).pitches) {
+        ids.add(pitch.id);
+        for (const lang of ['ko', 'en']) {
+          const line = talkingPoint(pitch, lang);
+          assert.doesNotMatch(line, /undefined|null|NaN/, line);
+          assert.doesNotMatch(line.replace(/\([^)]*\)/g, ''), /DMARC|llms\.txt|agent-card|GTM|Trust Center/, line);
+        }
+      }
+    }
+  };
+  for (const domain of ['notion.so', 'figma.com', 'linear.app', 'vercel.com', 'stripe.com']) check(record(domain));
+  check(unread);
+  check({ ...unread, dmarcPolicy: 'missing', pricingMotion: 'enterprise_sales_led' });
+  assert.ok(ids.has('dmarcOpener') && ids.has('aiGap') && ids.has('noTrustCenter') && ids.has('gtmGap'));
 });

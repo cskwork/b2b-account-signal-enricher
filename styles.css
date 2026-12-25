@@ -132,7 +132,7 @@ ul {
 }
 
 h1 {
-  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.75rem);
+  font-size: clamp(2rem, 1.45rem + 2.3vw, 3.25rem);
   font-weight: 700;
   line-height: 1.06;
   letter-spacing: -0.035em;
@@ -384,6 +384,7 @@ code {
 }
 
 .btn-small {
+  white-space: nowrap;
   min-block-size: 2.25rem;
   padding-inline: 0.75rem;
   font-size: 0.875rem;
@@ -406,6 +407,19 @@ code {
 
 .text-link:hover,
 .link-btn:hover {
+  text-decoration-color: currentColor;
+}
+
+.inline-link {
+  padding-block: 0.375rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 0.25em;
+}
+
+.inline-link:hover {
   text-decoration-color: currentColor;
 }
 
@@ -520,23 +534,28 @@ select.control {
 
 /* Hero and live tester */
 .hero {
-  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3.5rem, 7vw, 6rem);
+  padding-block: clamp(1.75rem, 3.4vw, 3.25rem) clamp(3.5rem, 7vw, 6rem);
   background-color: var(--bg-subtle);
 }
 
 .hero-copy {
   display: grid;
-  gap: 1.5rem 3rem;
-  margin-block-end: clamp(2rem, 4vw, 3.25rem);
+  gap: 1.25rem 3rem;
+  margin-block-end: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+
+.hero-copy .lead {
+  max-inline-size: 44rem;
+  margin-block-start: 0.875rem;
 }
 
 .hero-copy .cta-row {
-  margin-block-start: 1.5rem;
+  gap: 0.625rem;
 }
 
 @media (min-width: 64em) {
   .hero-copy {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
   }
 }
@@ -547,6 +566,21 @@ select.control {
   border-radius: var(--radius-xl);
   background-color: var(--bg-elevated);
   box-shadow: var(--shadow-object);
+}
+
+/* The one thing to do first: the website field and its button are the largest controls on the page. */
+#live-domain-input {
+  border-width: 2px;
+  border-color: var(--accent);
+  font-size: 1.125rem;
+}
+
+.trial-form :is(.control, .btn) {
+  min-block-size: 3.5rem;
+}
+
+#live-domain-input[aria-invalid="true"] {
+  border-color: var(--status-destructive);
 }
 
 .trial-form {
@@ -598,7 +632,7 @@ select.control {
   }
 
   .trial-form .segmented button {
-    min-block-size: 2.625rem;
+    min-block-size: 3.125rem;
   }
 
   .trial-status {
@@ -755,6 +789,23 @@ select.control {
   color: var(--cat-blue-fg);
 }
 
+.tier-tag[data-tier="thin"] {
+  border: 1px dashed var(--border-control);
+  background-color: transparent;
+  color: var(--text-secondary);
+}
+
+/* A score without hiring data is set back, so the reason next to it is read first. */
+.score-panel[data-tier="thin"] .score strong,
+.cell-score[data-tier="thin"] strong {
+  color: var(--text-tertiary);
+}
+
+.score-panel .notice {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
 .score-line {
   position: relative;
   block-size: 2.25rem;
@@ -899,10 +950,19 @@ select.control {
   background-color: color-mix(in oklab, var(--accent) 7%, var(--bg-elevated));
 }
 
+.record-block > :is(p, .facts) + .fine {
+  margin-block-start: 0.5rem;
+}
+
+.record-block .notice {
+  margin-block-end: 1.25rem;
+  font-size: 0.9375rem;
+}
+
 .angles ul,
 .leaks ul {
   display: grid;
-  gap: 0.375rem;
+  gap: 0.5rem;
   padding-inline-start: 1.125rem;
   list-style: disc;
 }
@@ -1236,6 +1296,14 @@ select.control {
   overflow-wrap: anywhere;
 }
 
+.cell-note {
+  display: block;
+  max-inline-size: 9rem;
+  color: var(--status-warning);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
 .cell-score {
   display: inline-flex;
   align-items: center;
@@ -1471,13 +1539,40 @@ select.control {
 }
 
 .snippet-note {
-  min-block-size: 3.1em;
-  margin-block: 1rem;
+  margin-block: 1rem 0.5rem;
   color: var(--text-secondary);
   font-size: 0.9375rem;
 }
 
+.snippet-note ol {
+  display: grid;
+  gap: 0.375rem;
+  padding-inline-start: 1.25rem;
+  color: var(--text-primary);
+}
+
+.key-hint {
+  margin-block-end: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+
+.section-dark .btn-primary {
+  color: #111113;
+}
+
 /* Pricing */
+.credit-use {
+  margin-block-end: 1.5rem;
+  padding: 1rem 1.25rem 0.5rem;
+  border-radius: var(--radius-md);
+  background-color: var(--status-warning-soft);
+}
+
+.credit-use p {
+  max-inline-size: 46rem;
+}
+
 .packs {
   display: grid;
   gap: 1rem;
@@ -1520,6 +1615,66 @@ select.control {
 
 @media (min-width: 52em) {
   .packs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* What a buyer checks before paying */
+.buying-facts {
+  margin-block-start: clamp(2rem, 4vw, 3rem);
+  scroll-margin-top: 5.5rem;
+}
+
+.buying-facts h3,
+.apify-tiers summary {
+  font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.buying-facts dl {
+  display: grid;
+  gap: 0 clamp(2rem, 4vw, 3.5rem);
+  margin-block-start: 1rem;
+}
+
+.buying-facts dl > div {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding-block: 1.125rem;
+  border-block-start: 1px solid var(--border-strong);
+}
+
+.buying-facts dl > div:first-child dd {
+  max-inline-size: 46rem;
+}
+
+.buying-facts .inline-link {
+  white-space: nowrap;
+}
+
+.buying-facts dt {
+  font-weight: 650;
+}
+
+.buying-facts dd {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+@media (min-width: 48em) {
+  .buying-facts dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .buying-facts dl > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 72em) {
+  .buying-facts dl {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -1637,7 +1792,14 @@ select.control {
 }
 
 .apify-tiers {
-  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  margin-block-start: 1.5rem;
+}
+
+.apify-tiers summary {
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+  font-size: 1.125rem;
+  cursor: pointer;
 }
 
 .apify-tiers dl {
@@ -1827,8 +1989,14 @@ select.control {
 }
 
 .footer-inner p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+
+.footer-inner strong {
   color: var(--text-primary);
-  font-weight: 700;
 }
 
 .footer-inner nav {
@@ -1948,6 +2116,14 @@ select.control {
   margin-block-start: 1.5rem;
 }
 
+.docs-body .plain-list {
+  display: grid;
+  gap: 0.5rem;
+  max-inline-size: 46rem;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+
 .persona-columns {
   display: grid;
   gap: 0 2.5rem;
@@ -2036,7 +2212,6 @@ select.control {
     flex-basis: 100%;
   }
 
-  .hero-copy .btn,
   .checkout-box .btn,
   .trial-form .btn,
   .sister .btn {
@@ -2090,5 +2265,23 @@ select.control {
   .samples,
   .site-footer {
     display: none;
+  }
+}
+
+/* Phones: the lookup form has to be on the first screen, so the two side roads share one row. */
+@media (max-width: 47.99em) {
+  .hero-copy .cta-row {
+    flex-wrap: nowrap;
+  }
+
+  .hero-copy .btn {
+    flex: 1 1 0;
+    min-block-size: 2.75rem;
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .hero-copy .lead {
+    font-size: 1rem;
   }
 }

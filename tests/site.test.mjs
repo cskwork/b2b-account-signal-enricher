@@ -61,7 +61,8 @@ test('local links and fragments lead somewhere', () => {
   for (const [page, html] of Object.entries(pages)) {
     for (const href of matches(html, /(?:href|src)="([^"]+)"/g)) {
       if (/^(https?:|data:|mailto:)/.test(href)) continue;
-      const [path, hash] = href.replace('/b2b-account-signal-enricher/', './').split('#');
+      const [address, hash] = href.replace('/b2b-account-signal-enricher/', './').split('#');
+      const path = address.split('?')[0];
       const file = path === '' ? page : path === './' ? 'index.html' : path.replace('./', '');
       assert.ok(existsSync(new URL(file, root)), `${page}: ${href}`);
       if (hash) assert.ok((pages[file] + (file === 'docs.html' ? groups : '')).includes(`id="${hash}"`), `${page}: ${href}`);
@@ -101,5 +102,38 @@ test('prices on the page match the price list', () => {
   }
   for (const { id, microPerRecord } of APIFY_TIERS) {
     assert.match(html, new RegExp(`<option value="${id}"[^>]*>[^<]*\\$${microPerRecord / 1e6} / domain`));
+  }
+});
+
+// Credits only work with an API key in another tool, so nobody may reach a buy button without having read that.
+test('the price list says where credits work before the first buy button', () => {
+  const html = pages['index.html'];
+  const pricing = html.slice(html.indexOf('id="pricing"'), html.indexOf('id="estimator-form"'));
+  const beforeButtons = pricing.slice(0, pricing.indexOf('pack-buy-btn'));
+  assert.match(beforeButtons, /data-i18n="creditUse">\s*Credits do not work in the lookup box on this page\./);
+  assert.match(beforeButtons, /href="\.\/docs\.html#n8n"/);
+  assert.match(PAGE_KO.creditUse, /이 페이지의 조회 칸에서 쓸 수 없습니다/);
+  const facts = pricing.slice(pricing.indexOf('id="before-buying"'));
+  assert.match(facts, /<dl>\s*<div>\s*<dt data-i18n="buyWhereTerm">/);
+  for (const text of [beforeButtons, facts.match(/data-i18n="buyWhere">([^<]+)/)[1], PAGE_KO.creditUse, PAGE_KO.buyWhere]) {
+    for (const word of ['n8n', 'Clay']) assert.ok(text.includes(word), word);
+    assert.match(text, /developer|개발자/);
+  }
+});
+
+test('the contact address is the same everywhere', async () => {
+  const [, orderEmail] = (await read('src/ui/checkout.js')).match(/ORDER_EMAIL = '([^']+)'/);
+  for (const page of ['index.html', 'docs.html']) {
+    const addresses = matches(pages[page], /mailto:([^"?]+)/g);
+    assert.ok(addresses.length > 0, page);
+    for (const address of addresses) assert.equal(address, orderEmail, page);
+  }
+});
+
+// Browsers put old values back into these controls after the scripts ran, so the page would show one thing and use another.
+test('the browser does not refill controls that scripts own', () => {
+  const html = pages['index.html'];
+  for (const id of ['list-input', 'persona-select', 'builder-persona', 'plan-tier-select', 'domain-count', 'accounts-sort', 'show-samples']) {
+    assert.match(html.match(new RegExp(`<[^>]*id="${id}"[^>]*>`))[0], /autocomplete="off"/, id);
   }
 });

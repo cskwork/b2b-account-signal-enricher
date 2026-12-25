@@ -99,6 +99,8 @@ export function setupReference() {
       table(['rule', 'points', 'when'], rules.map(([signal, points, when]) => [ruleText(signal, lang), points, pick(when)])),
     ]));
     byId('table-errors').replaceChildren(
-      table(['code', 'meaning', 'action'], ERRORS.map(([status, meaning, action]) => [code(status), pick(meaning), pick(action)])));
+      table(['code', 'meaning', 'action'], ERRORS.map(([status, meaning, action, link]) => [
+        code(status), pick(meaning), link ? [pick(action), ' ', h('a', { class: 'inline-link', href: link }, t('getKey'))] : pick(action),
+      ])));
   });
 }

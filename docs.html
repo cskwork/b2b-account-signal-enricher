@@ -94,6 +94,7 @@
         <section id="auth">
           <h2 data-i18n="docsAuth">Authentication</h2>
           <p data-i18n="docsAuthText">Paid endpoints read your key from the Authorization header. Keys start with sc_live_. Keep the key out of URLs and browser code. One key works for B2B and Shopify.</p>
+          <p><span data-i18n="keyHint">You need an API key. It comes by email after you order a credit pack.</span> <a class="inline-link" href="./index.html#before-buying" data-i18n="getKey">How to get a key</a></p>
           <p data-i18n="docsBalanceText">Check your remaining credits with this command. It costs no credit.</p>
           <div class="code-panel">
             <div class="code-bar">
@@ -113,11 +114,11 @@
           <div id="table-body"></div>
           <div class="persona-columns">
             <div>
-              <h3><code>targetPersona</code> <span data-i18n="engineB2b">B2B Domain</span></h3>
+              <h3><code>targetPersona</code> <span data-i18n="engineB2b">Company</span></h3>
               <div id="personas-b2b"></div>
             </div>
             <div>
-              <h3><code>targetPersona</code> <span data-i18n="engineShopify">Shopify Store</span></h3>
+              <h3><code>targetPersona</code> <span data-i18n="engineShopify">Shopify store</span></h3>
               <div id="personas-shopify"></div>
             </div>
           </div>
@@ -144,6 +145,12 @@
         </section>
         <section id="errors">
           <h2 data-i18n="docsErrors">Errors and limits</h2>
+          <h3 data-i18n="docsLimits">How much you can send</h3>
+          <ul class="plain-list">
+            <li data-i18n="docsLimitPaid">With a key: 60 requests a minute, up to 10 domains in each. There is no daily limit.</li>
+            <li data-i18n="docsLimitFree">Without a key: 5 lookups per IP address in 24 hours, one domain at a time.</li>
+          </ul>
+          <h3 data-i18n="docsErrorCodes">Error codes</h3>
           <p data-i18n="docsErrorsText">The error body has error.code and error.message. A domain that cannot be read is not an HTTP error. It comes back as a record with its own status.</p>
           <div id="table-errors"></div>
         </section>
@@ -151,6 +158,7 @@
           <h2 data-i18n="docsN8n">n8n setup</h2>
           <p data-i18n="docsN8nText">The templates look up domains in groups of 10, split the records and pass on only the accounts with a high score.</p>
           <ol>
+            <li><span data-i18n="docsStep0">Order a credit pack to get your API key by email.</span> <a class="inline-link" href="./index.html#before-buying" data-i18n="getKey">How to get a key</a></li>
             <li data-i18n="docsStep1">Create a workflow in n8n and import the file.</li>
             <li data-i18n="docsStep2">Open the HTTP Request node and add a Header Auth credential. The name is Authorization. The value is Bearer, a space and your key.</li>
             <li data-i18n="docsStep3">Replace the example domains in the Domain batches node with your list.</li>
@@ -159,7 +167,7 @@
           <div class="cta-row">
             <a class="btn btn-secondary" href="./workflows/n8n-b2b-enrichment.json" download data-i18n="docsN8nB2b">Download B2B template</a>
             <a class="btn btn-secondary" href="./workflows/n8n-shopify-audit.json" download data-i18n="docsN8nShopify">Download Shopify template</a>
-            <a class="text-link" href="./index.html#integrations" data-i18n="docsN8nBuilder">Build one with your list</a>
+            <a class="text-link" href="./index.html?format=n8n#integrations" data-i18n="docsN8nBuilder">Build one with your list</a>
           </div>
         </section>
       </div>
@@ -168,7 +176,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>SignalCraft Labs</p>
+      <p><strong>SignalCraft Labs</strong> <a href="mailto:csk917@gmail.com">csk917@gmail.com</a></p>
       <nav aria-label="Footer" data-i18n-label="footerLabel">
         <a href="./docs.html" data-i18n="navDocs">API reference</a>
         <a href="https://signalcraft-api.vercel.app/api/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI 3.1</a>

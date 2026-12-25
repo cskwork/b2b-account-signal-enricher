@@ -2,26 +2,33 @@
 
 import { toCsv } from '../domain/csv.js';
 import { entryKey, restoreEntries, stillRemoved } from '../domain/history.js';
-import { COLUMNS, isDiagnostic, number, recordName, scoreRecord, shopifyApps, textList } from '../domain/records.js';
+import {
+  COLUMNS, hasCatalog, hasJobBoard, isBoardRepublished, isDiagnostic, number, recordName, scoreRecord, sheetRecord, shopifyApps, shownTier, textList,
+} from '../domain/records.js';
 import { pitchText } from '../i18n/score-text.js';
 import { downloadText } from '../io/files.js';
 import { byId, h } from './dom.js';
 import { t } from './language.js';
-import { tierTag } from './record-view.js';
+import { dmarcText, tierTag } from './record-view.js';
 
 const word = (key) => (t(key) === key ? String(key).replace(/_/g, ' ') : t(key));
 
+const unread = () => h('span', { class: 'is-missing' }, t('notRead'));
+const roles = (record, count) => (hasJobBoard(record) ? String(number(count)) : unread());
+const catalog = (record, text) => (hasCatalog(record) ? text : unread());
+
 const CELLS = {
   b2b: [
-    ['colOpenRoles', (record) => String(number(record.openRolesTotal)), true],
-    ['colRecent', (record) => String(number(record.openRolesLast30d)), true],
+    ['colOpenRoles', (record) => roles(record, record.openRolesTotal), true],
+    ['colRecent', (record) =>
+      [roles(record, record.openRolesLast30d), isBoardRepublished(record) && h('span', { class: 'cell-note' }, t('boardRepublishedShort'))].filter(Boolean), true],
     ['colPricing', (record) => word(record.pricingMotion ?? 'unknown')],
-    ['colDmarc', (record) => record.dmarcPolicy ?? t('unknown')],
+    ['colDmarc', (record) => dmarcText(record.dmarcPolicy)],
     ['colCerts', (record) => textList(record.complianceCertifications).join(', ') || t('noneFound')],
   ],
   shopify: [
-    ['colOos', (record) => `${number(record.outOfStockRatePct)}%`, true],
-    ['colAlt', (record) => String(number(record.missingAltImagesCount)), true],
+    ['colOos', (record) => catalog(record, `${number(record.outOfStockRatePct)}%`), true],
+    ['colAlt', (record) => catalog(record, String(number(record.missingAltImagesCount))), true],
     ['colShipping', (record) =>
       Number.isFinite(record.freeShippingThreshold)
         ? `${record.freeShippingThreshold} ${record.storeCurrency ?? ''}`.trim()
@@ -33,13 +40,17 @@ const CELLS = {
 // The second option sorts by the first number column of the chosen engine.
 const SORTS = {
   score: (row) => row.score,
-  metric: (row) => number(row.entry.record.openRolesTotal ?? row.entry.record.outOfStockRatePct),
+  metric: ({ entry: { engine, record } }) => {
+    if (engine === 'b2b') return hasJobBoard(record) ? number(record.openRolesTotal) : -1;
+    return hasCatalog(record) ? number(record.outOfStockRatePct) : -1;
+  },
   recent: (row) => Date.parse(row.entry.savedAt),
 };
 
 export function setupAccounts({ getState, onOpen, onChange }) {
   const showSamples = byId('show-samples');
   const sortSelect = byId('accounts-sort');
+  let samplesChoice = null; // until the visitor decides, samples are shown only while there are no own lookups
   let removed = null; // { entries, message } until undo, or until every domain in it is looked up again
 
   function visibleRows() {
@@ -60,6 +71,7 @@ export function setupAccounts({ getState, onOpen, onChange }) {
     const { entry, result } = row;
     const { record } = entry;
     const name = recordName(record);
+    const tier = shownTier(engine, record, result.tier);
     const isCurrent = current && entryKey(current) === entryKey(entry) && current.isSample === entry.isSample;
     return h(
       'tr',
@@ -68,7 +80,7 @@ export function setupAccounts({ getState, onOpen, onChange }) {
         h('button', { type: 'button', class: 'link-btn', disabled: isBusy, 'aria-label': t('open', { name }), onclick: () => onOpen(entry) }, name),
         h('span', { class: 'row-meta' }, `${name === record.domain ? '' : `${record.domain} · `}${t(entry.isSample ? 'sample' : 'yourLookup')}`)),
       h('td', { class: 'is-number', 'data-label': t('colScore') },
-        h('span', { class: 'cell-score' }, h('strong', {}, String(result.score)), tierTag(result.tier))),
+        h('span', { class: 'cell-score', 'data-tier': tier }, h('strong', {}, String(result.score)), tierTag(tier))),
       CELLS[engine].map(([label, value, isNumber]) =>
         h('td', { class: isNumber ? 'is-number' : null, 'data-label': t(label) }, value(record))),
       h('td', { class: 'cell-action' },
@@ -91,6 +103,7 @@ export function setupAccounts({ getState, onOpen, onChange }) {
   function render() {
     const { engine, persona, history } = getState();
     if (removed && stillRemoved(history, removed.entries).length === 0) removed = null;
+    showSamples.checked = samplesChoice ?? !history.some((entry) => entry.engine === engine);
     const rows = visibleRows().filter((row) => row.result);
     const labels = [engine === 'shopify' ? 'colStore' : 'colAccount', 'colScore', ...CELLS[engine].map(([label]) => label)];
     byId('accounts-caption').textContent = engine === 'b2b' ? t('tableCaption', { persona: t(persona) }) : '';
@@ -114,19 +127,22 @@ export function setupAccounts({ getState, onOpen, onChange }) {
   function exportCsv() {
     const { engine, persona } = getState();
     const rows = visibleRows().filter((row) => row.result).map(({ entry, result }) => ({
-      ...entry.record,
+      ...sheetRecord(engine, entry.record),
       ...(engine === 'b2b' && {
         targetPersona: persona,
         buyingIntentScore: result.score,
         buyingIntentTier: result.tier,
-        topPitchAngles: result.angles ?? result.pitches.map((pitch) => pitchText(pitch, 'en')),
+        topPitchAngles: result.angles ?? result.pitches.map(pitchText),
       }),
       source: entry.isSample ? 'sample' : 'lookup',
     }));
     downloadText(`signalcraft-${engine}-accounts.csv`, toCsv(rows, [...COLUMNS[engine], 'source']), 'text/csv');
   }
 
-  showSamples.addEventListener('change', render);
+  showSamples.addEventListener('change', () => {
+    samplesChoice = showSamples.checked;
+    render();
+  });
   sortSelect.addEventListener('change', render);
   byId('export-csv').addEventListener('click', exportCsv);
   byId('clear-history').addEventListener('click', () => {
